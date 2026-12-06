@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你是工地里的哪种狠人</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #17181c;
+    color: #f3f4f6;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background: linear-gradient(180deg, #1c1e24 0%, #17181c 100%);
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 32px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 警示条纹装饰 */
+  .tape {
+    height: 8px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(45deg, #ffc53d 0 14px, #23242a 14px 28px);
+    margin-bottom: 26px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #ffc53d;
+    border: 1px solid rgba(255,197,61,.45);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 34px;
+    line-height: 1.3;
+    font-weight: 900;
+    margin-bottom: 14px;
+  }
+  .hl { color: #ffc53d; }
+  .sub { font-size: 14px; color: #9ca3af; margin-bottom: 26px; }
+  .hat { font-size: 64px; text-align: center; margin: 18px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7280; text-align: center; margin-bottom: 26px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #17181c;
+    background: linear-gradient(180deg, #ffd257 0%, #ffc53d 100%);
+    box-shadow: 0 6px 18px rgba(255,197,61,.25);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #d1d5db;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  /* 题目页 */
+  .progress {
+    height: 6px;
+    background: #2a2d35;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffc53d, #ff9f1c);
+    border-radius: 999px;
+    transition: width .3s ease;
+  }
+  .qnum { font-size: 13px; color: #ffc53d; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 21px; line-height: 1.45; font-weight: 800; margin-bottom: 22px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #22252c;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 15px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e7eb;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #ffc53d; background: #2b2e37; }
+
+  /* 结果页 */
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #17181c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.4);
+  }
+  .card .emoji { font-size: 58px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .75; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 34px; font-weight: 900; letter-spacing: 2px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.12);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.45);
+    border-radius: 12px;
+    padding: 14px 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .72; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7280; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(0,0,0,.85);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 视图：封面 ===== -->
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">土木 · 造价人专属鉴定</p>
+    <h1>测测你是<br>工地里的<span class="hl">哪种狠人</span></h1>
+    <p class="sub"><span>8 道题 · 60 秒 · 测完记得截图发群里</span></p>
+    <p class="hat">👷‍♂️</p>
+    <p class="disclaim"><span>仅供发疯，不准当真 · 工地人精神状态鉴定中心</span></p>
+    <button class="btn-main" type="button" onclick="start()"><span>开始鉴定</span></button>
+  </section>
+
+  <!-- ===== 视图：题目 ===== -->
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2 id="q-text"><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">💰</p>
+      <p class="tag-line"><span>工地狠人鉴定结果</span></p>
+      <p class="title" id="r-title">预算法神</p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()"><span>转发到群里，看看谁是真狠人</span></button>
+    <button class="btn-sub" type="button" onclick="restart()"><span>再测一遍</span></button>
+    <p class="foot"><span>AI 5分钟出品 · 豆包办公任务模式</span></p>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+/* ===== 结果类型定义 ===== */
+const TYPES = {
+  A: {
+    emoji: "💰",
+    title: "预算法神",
+    color: "linear-gradient(160deg,#ffd257 0%,#ff9f1c 100%)",
+    chips: ["广联达十级选手", "心算带师"],
+    desc: "钢筋混凝土在你眼里都是行走的数字。别人看图纸看到的是房子，你看到的是人民币。三层量？你周五准时交，一分钟都不带拖的。",
+    tip: "温馨提示：记得抬头看看天，别把整个青春都算进综合单价里。"
+  },
+  B: {
+    emoji: "📈",
+    title: "签证鬼才",
+    color: "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)",
+    chips: ["搞钱脑子", "索赔雷达"],
+    desc: "现场一有变更你眼睛就发亮，合同条款倒背如流。你不是在算量，你是在找钱。图纸翻三遍，两遍找错，一遍算能要回多少。",
+    tip: "温馨提示：鬼才的道路上，记得留一点真诚给同事，别哪天连加班费都被你自己索赔没了。"
+  },
+  C: {
+    emoji: "🌙",
+    title: "熬夜画图怪",
+    color: "linear-gradient(160deg,#a5b4fc 0%,#6366f1 100%)",
+    chips: ["CAD永动机", "图纸钉子户"],
+    desc: "图没画完你不睡，CAD不崩你不崩。你的黑眼圈里藏着整个项目的进度条，凌晨四点的月亮你比谁 都熟。",
+    tip: "温馨提示：头发是有限资源，请按可持续发展的原则开采。"
+  },
+  D: {
+    emoji: "🗣️",
+    title: "工地嘴替",
+    color: "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)",
+    chips: ["沟通之王", "会议救星"],
+    desc: "甲监施三方开会，全场只有你敢说话，还说得漂亮。一个『哈哈哈』表情包就能稳住整个项目群，骂人不带脏字，催进度不带火气。",
+    tip: "温馨提示：嘴替虽好，可别替到别人的工资条上。"
+  }
+};
+
+/* ===== 题库：每题4个选项，t 为对应类型 ===== */
+const QUESTIONS = [
+  { q: "早上八点，你的第一件事是？", opts: [
+    { t: "C", text: "补觉。凌晨三点才画完图" },
+    { t: "A", text: "打开广联达，接着算量" },
+    { t: "D", text: "翻微信群，看甲方监理又发了啥" },
+    { t: "B", text: "算算昨晚新出的变更单能索赔多少" }
+  ]},
+  { q: "拿到一套新图纸，你的打开方式是？", opts: [
+    { t: "B", text: "直接找设计漏洞：『这里一改就得出签证』" },
+    { t: "C", text: "从第一页翻到最后一页，逐张核对" },
+    { t: "D", text: "看完先拍照发群里吐槽" },
+    { t: "A", text: "先看结构说明，心里开始盘工程量" }
+  ]},
+  { q: "组长说『这周把三层量算完』，你的真实反应是？", opts: [
+    { t: "D", text: "回一句『三层？』，配一个流汗表情包" },
+    { t: "A", text: "默默打开软件，周五准时交" },
+    { t: "B", text: "先问：『赶完有加班费吗？』" },
+    { t: "C", text: "『好的』，然后连着通宵三天" }
+  ]},
+  { q: "提到『签证』两个字，你想到的是？", opts: [
+    { t: "A", text: "手算核对到眼睛发酸的那些纸" },
+    { t: "C", text: "盖章盖到腿软的流程" },
+    { t: "D", text: "又是要改的活，先发疯再说" },
+    { t: "B", text: "眼睛发光：搞钱的机会来了" }
+  ]},
+  { q: "你的 Excel 水平是？", opts: [
+    { t: "C", text: "表格做得比脸还干净，强迫症排版" },
+    { t: "D", text: "表格？我一般直接甩语音说清楚" },
+    { t: "A", text: "函数嵌套大师，VLOOKUP 闭眼写" },
+    { t: "B", text: "会用，但主要拿来算钱怎么多要" }
+  ]},
+  { q: "甲方半夜 11 点发消息『明天要看方案』，你会？", opts: [
+    { t: "B", text: "回『好的』，内心：加急费了解一下" },
+    { t: "C", text: "直接改到凌晨四点" },
+    { t: "D", text: "已读不回，先发个『哈哈哈』表情包稳住" },
+    { t: "A", text: "回『收到』，开始算明天的量怎么挤出来" }
+  ]},
+  { q: "毕业后的理想去处是？", opts: [
+    { t: "D", text: "去哪都行，先把 AI 学了提效再说" },
+    { t: "A", text: "造价咨询，越算越上头" },
+    { t: "C", text: "设计院/施工单位，画图画到天荒地老" },
+    { t: "B", text: "商务岗，跟合同和索赔死磕" }
+  ]},
+  { q: "朋友问『土木是不是又土又木』，你怎么回？", opts: [
+    { t: "C", text: "『木不木不知道，反正头发是真的少』" },
+    { t: "D", text: "『对，但我骂人不带脏字』" },
+    { t: "A", text: "懒得吵，甩给他一张课程表" },
+    { t: "B", text: "『土是土了点，但我算得清你十年赚多少』" }
+  ]}
+];
+
+/* ===== 状态 ===== */
+let scores = { A: 0, B: 0, C: 0, D: 0 };
+let idx = 0;
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = { A: 0, B: 0, C: 0, D: 0 };
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function renderResult() {
+  const order = ["A", "B", "C", "D"];
+  let best = order[0];
+  order.forEach(k => { if (scores[k] > scores[best]) best = k; });
+  const r = TYPES[best];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[currentBest()];
+  const text = "我在工地狠人鉴定里测出了【" + r.title + "】" + r.emoji + " 你也来测测是什么狠人 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测测你是工地里的哪种狠人", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里粘贴召唤狠人吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接给朋友"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+
+function currentBest() {
+  const order = ["A", "B", "C", "D"];
+  let best = order[0];
+  order.forEach(k => { if (scores[k] > scores[best]) best = k; });
+  return best;
+}
+</script>
+</body>
+</html>
