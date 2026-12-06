@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你的恋爱脑含量有多高</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d;
+    color: #eef2ff;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(236,72,153,.20), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(244,114,182,.16), transparent 60%),
+      #0b0f1d;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tape {
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f472b6, #ec4899, #f472b6);
+    margin-bottom: 26px;
+    box-shadow: 0 0 16px rgba(236,72,153,.20);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #f472b6;
+    border: 1px solid rgba(244,114,182,.16);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #f472b6; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point {
+    font-size: 13px;
+    color: #c7cdf0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .point b { color: #f472b6; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0f1d;
+    background: linear-gradient(90deg, #f472b6 0%, #ec4899 100%);
+    box-shadow: 0 6px 22px rgba(236,72,153,.20);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #c7cdf0;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f472b6, #ec4899); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #f472b6; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #151a30;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e9ff;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #f472b6; background: #1b2242; }
+
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #10121c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size: 56px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 30px; font-weight: 900; letter-spacing: 1px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.13);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7390; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(10,12,24,.9);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">恋爱脑检测站 · 出品</p>
+    <h1>测测你的<br><span class="hl">恋爱脑</span>含量有多高</h1>
+    <p class="sub">嘴上说清醒的人，往往最不清醒</p>
+    <div class="points">
+      <p class="point">✅ <b>上头速度</b>｜多久会为一个人失控</p>
+      <p class="point">✅ <b>自我占比</b>｜恋爱里你还剩几分自己</p>
+      <p class="point">✅ <b>清醒指数</b>｜能不能及时踩刹车</p>
+      <p class="point">✅ <b>人格鉴定</b>｜你的恋爱人格叫什么</p>
+    </div>
+    <p class="robot">💗</p>
+    <p class="disclaim">趣味测试仅供娱乐，感情的事还得你自己拿主意</p>
+    <button class="btn-main" type="button" onclick="start()">点击测试 →</button>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">🙂</p>
+      <p class="tag-line">恋爱脑含量检测结果</p>
+      <p class="title" id="r-title"></p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()">转发给闺蜜，看她敢不敢测</button>
+    <button class="btn-sub" type="button" onclick="restart()">再测一遍</button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+const TYPES = {
+ "qx": {
+  "emoji": "🧊",
+  "title": "人间清醒型",
+  "color": "linear-gradient(160deg,#a5f3fc 0%,#0891b2 100%)",
+  "chips": [
+   "算得清",
+   "不将就"
+  ],
+  "desc": "你也会心动，但心动归心动，账还是要算的。你能在喜欢一个人的同时，清楚知道自己在做什么、要付出多少、值不值得。",
+  "tip": "温馨提示：清醒是保护，但偶尔允许自己不太理性。"
+ },
+ "ln": {
+  "emoji": "🍬",
+  "title": "恋爱脑晚期型",
+  "color": "linear-gradient(160deg,#fbcfe8 0%,#ec4899 100%)",
+  "chips": [
+   "一句话想三天",
+   "自动脑补"
+  ],
+  "desc": "对方一个标点符号你都能分析半小时，一句「在忙」你能推演出三部连续剧。你不是不聪明，你只是把聪明都用在了猜他。",
+  "tip": "温馨提示：把十分之一的脑力留给自己，你会过得更好。"
+ },
+ "zy": {
+  "emoji": "🫣",
+  "title": "嘴硬心软型",
+  "color": "linear-gradient(160deg,#fda4af 0%,#e11d48 100%)",
+  "chips": [
+   "说不管",
+   "转身就查"
+  ],
+  "desc": "「随便他」「跟我没关系」——说完立刻打开他主页。你的嘴和你的手从来不在一个阵营，最后总是手赢。",
+  "tip": "温馨提示：承认在意不可耻，装不在意才累。"
+ },
+ "hb": {
+  "emoji": "🚪",
+  "title": "回避型选手型",
+  "color": "linear-gradient(160deg,#cbd5e1 0%,#475569 100%)",
+  "chips": [
+   "一亲近就想跑",
+   "安全距离"
+  ],
+  "desc": "别人越靠近，你越想退。不是不喜欢，是一旦关系变近，你就开始害怕失去、害怕麻烦、害怕自己不够好，于是先跑一步。",
+  "tip": "温馨提示：跑得掉关系，跑不掉想被爱这件事。"
+ },
+ "yd": {
+  "emoji": "📵",
+  "title": "已读不回大师型",
+  "color": "linear-gradient(160deg,#c7d2fe 0%,#6366f1 100%)",
+  "chips": [
+   "不知道回什么",
+   "删了又写"
+  ],
+  "desc": "你不是不在乎，你是真的不知道怎么回。一句话写了删、删了写，最后时间过去太久，干脆不回了，然后自己在心里解释了一百遍。",
+  "tip": "温馨提示：一句「我刚在忙」比沉默更能救关系。"
+ },
+ "zq": {
+  "emoji": "🎯",
+  "title": "直球选手型",
+  "color": "linear-gradient(160deg,#fdba74 0%,#ea580c 100%)",
+  "chips": [
+   "喜欢就说",
+   "讨厌就删"
+  ],
+  "desc": "你从不玩猜心游戏。喜欢就说，不舒服就讲，不合适就走。你的感情干净利落，累的是别人，爽的是自己。",
+  "tip": "温馨提示：直球很好，偶尔给对方一点缓冲的弧度。"
+ },
+ "js": {
+  "emoji": "📋",
+  "title": "恋爱军师型",
+  "color": "linear-gradient(160deg,#bfdbfe 0%,#2563eb 100%)",
+  "chips": [
+   "自己单身",
+   "指导全场"
+  ],
+  "desc": "朋友的每一段感情你都能分析得头头是道，谁该退谁该进你一句话点破。轮到自己时，你连发条消息都要问别人。",
+  "tip": "温馨提示：你给别人的建议，其实你可以自己先用一遍。"
+ },
+ "ms": {
+  "emoji": "👑",
+  "title": "母胎单身王者型",
+  "color": "linear-gradient(160deg,#fde68a 0%,#d97706 100%)",
+  "chips": [
+   "理论满分",
+   "实战为零"
+  ],
+  "desc": "你看过的恋爱理论能出书，实战经验为零。别人以为你眼光高，其实你只是没遇到那个让你愿意打破所有原则的人。",
+  "tip": "温馨提示：标准可以有，但别拿它当不开始的借口。"
+ },
+ "xj": {
+  "emoji": "🎭",
+  "title": "emo 小剧场型",
+  "color": "linear-gradient(160deg,#ddd6fe 0%,#7c3aed 100%)",
+  "chips": [
+   "脑内演完",
+   "现实没发生"
+  ],
+  "desc": "对方还没说话，你已经在脑子里演完了一整部剧：从相识到分手，连台词都想好了。现实里什么都没发生，你已经难过了三天。",
+  "tip": "温馨提示：你的想象力很贵，别全花在没发生的事上。"
+ },
+ "qg": {
+  "emoji": "🤲",
+  "title": "情绪价值供应商型",
+  "color": "linear-gradient(160deg,#bbf7d0 0%,#059669 100%)",
+  "chips": [
+   "先照顾对方",
+   "自己排最后"
+  ],
+  "desc": "你总在第一时间察觉对方的情绪，先安慰、先退让、先说没关系。你很会爱人，就是不太会让人爱你。",
+  "tip": "温馨提示：你也是需要被照顾的那个人。"
+ }
+};
+
+const QUESTIONS = [
+ {
+  "q": "对方三个小时没回消息，你？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "先干自己的事，回不回是他的自由"
+   },
+   {
+    "t": "ln",
+    "text": "翻聊天记录，找自己哪句说错了"
+   },
+   {
+    "t": "zy",
+    "text": "说不管了，然后每分钟看一次"
+   },
+   {
+    "t": "hb",
+    "text": "正好，我也有点不知道怎么面对"
+   }
+  ]
+ },
+ {
+  "q": "有人当面跟你表白，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "愣住，半天说了句「谢谢」"
+   },
+   {
+    "t": "zq",
+    "text": "直接说我的想法，不绕"
+   },
+   {
+    "t": "js",
+    "text": "先分析他为什么喜欢我"
+   },
+   {
+    "t": "ms",
+    "text": "第一反应：这不会是恶作剧吧"
+   }
+  ]
+ },
+ {
+  "q": "对方发了条朋友圈，你？",
+  "opts": [
+   {
+    "t": "xj",
+    "text": "开始分析这条是不是在暗示什么"
+   },
+   {
+    "t": "qg",
+    "text": "先想他今天是不是心情不好"
+   },
+   {
+    "t": "qx",
+    "text": "点个赞，然后划过去"
+   },
+   {
+    "t": "ln",
+    "text": "反复看三遍，截图存下来"
+   }
+  ]
+ },
+ {
+  "q": "约会前一天对方说要改时间，你？",
+  "opts": [
+   {
+    "t": "zy",
+    "text": "说没事，然后自己郁闷一晚上"
+   },
+   {
+    "t": "hb",
+    "text": "说好，心里松了一口气"
+   },
+   {
+    "t": "yd",
+    "text": "回了个「嗯」，其实想说很多"
+   },
+   {
+    "t": "zq",
+    "text": "直接问：是有什么事吗"
+   }
+  ]
+ },
+ {
+  "q": "朋友问你为什么不谈恋爱，你？",
+  "opts": [
+   {
+    "t": "js",
+    "text": "开始给她分析她的感情问题"
+   },
+   {
+    "t": "ms",
+    "text": "说没遇到合适的，其实是没遇到敢的"
+   },
+   {
+    "t": "xj",
+    "text": "说了一大堆想象中的标准"
+   },
+   {
+    "t": "qg",
+    "text": "说先把身边人照顾好再说"
+   }
+  ]
+ },
+ {
+  "q": "对方说「我需要一点空间」，你？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "好，那我也去过我的生活"
+   },
+   {
+    "t": "ln",
+    "text": "开始想这是不是分手的前兆"
+   },
+   {
+    "t": "zy",
+    "text": "说行，转头查他最近在干嘛"
+   },
+   {
+    "t": "hb",
+    "text": "太好了，我也正想说这句"
+   }
+  ]
+ },
+ {
+  "q": "深夜收到一句「睡了吗」，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "看到了，但不知道怎么回，先放着"
+   },
+   {
+    "t": "zq",
+    "text": "没睡，怎么了"
+   },
+   {
+    "t": "js",
+    "text": "先截图发给朋友问这是什么意思"
+   },
+   {
+    "t": "ms",
+    "text": "心跳加速，然后假装睡了"
+   }
+  ]
+ },
+ {
+  "q": "对方当着你的面夸了别人一句，你？",
+  "opts": [
+   {
+    "t": "xj",
+    "text": "已经在脑子里演到他俩在一起了"
+   },
+   {
+    "t": "qg",
+    "text": "笑着说确实挺好的，心里有点酸"
+   },
+   {
+    "t": "qx",
+    "text": "哦，是挺好的"
+   },
+   {
+    "t": "ln",
+    "text": "回去把那个人的主页翻了一遍"
+   }
+  ]
+ },
+ {
+  "q": "吵架之后，你？",
+  "opts": [
+   {
+    "t": "zy",
+    "text": "说绝不先低头，然后先发了消息"
+   },
+   {
+    "t": "hb",
+    "text": "冷处理，越冷越安全"
+   },
+   {
+    "t": "yd",
+    "text": "想解释，但打了一段又删了"
+   },
+   {
+    "t": "zq",
+    "text": "有话直说，吵完就翻篇"
+   }
+  ]
+ },
+ {
+  "q": "街上看到一对情侣牵手，你？",
+  "opts": [
+   {
+    "t": "js",
+    "text": "跟朋友点评：这对我看不太行"
+   },
+   {
+    "t": "ms",
+    "text": "看一眼，低头继续走"
+   },
+   {
+    "t": "xj",
+    "text": "开始想自己以后会是什么样"
+   },
+   {
+    "t": "qg",
+    "text": "觉得挺好的，替他们开心"
+   }
+  ]
+ },
+ {
+  "q": "对方的手机响了，你会？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "不关我的事，他有他的生活"
+   },
+   {
+    "t": "ln",
+    "text": "眼睛已经飘过去了"
+   },
+   {
+    "t": "zy",
+    "text": "说不看，余光一直在看"
+   },
+   {
+    "t": "hb",
+    "text": "起身去倒水，顺便离远一点"
+   }
+  ]
+ },
+ {
+  "q": "你想发一条消息，最后删了，因为？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "怕显得太主动，又怕显得太冷淡"
+   },
+   {
+    "t": "zq",
+    "text": "不会删，我想说就说"
+   },
+   {
+    "t": "js",
+    "text": "先发给朋友看一遍措辞"
+   },
+   {
+    "t": "ms",
+    "text": "怕他看出我喜欢他"
+   }
+  ]
+ },
+ {
+  "q": "朋友失恋了来找你，你？",
+  "opts": [
+   {
+    "t": "xj",
+    "text": "比她还投入，最后自己先哭了"
+   },
+   {
+    "t": "qg",
+    "text": "先陪着，什么都别说"
+   },
+   {
+    "t": "qx",
+    "text": "帮她理清楚到底发生了什么"
+   },
+   {
+    "t": "ln",
+    "text": "听着听着想到自己"
+   }
+  ]
+ },
+ {
+  "q": "对方说「你人真好」，你？",
+  "opts": [
+   {
+    "t": "zy",
+    "text": "说别，我可不好，心里已经甜了"
+   },
+   {
+    "t": "hb",
+    "text": "有点想退，这句话太近了"
+   },
+   {
+    "t": "yd",
+    "text": "回了个笑脸，然后不知道说什么"
+   },
+   {
+    "t": "zq",
+    "text": "直接问：那你喜欢我吗"
+   }
+  ]
+ },
+ {
+  "q": "你单身多久了？",
+  "opts": [
+   {
+    "t": "js",
+    "text": "单身，但我的朋友们都被我救过"
+   },
+   {
+    "t": "ms",
+    "text": "很久了，久到我已经习惯"
+   },
+   {
+    "t": "xj",
+    "text": "单身，但我心里谈过好几段"
+   },
+   {
+    "t": "qg",
+    "text": "单身，但我把朋友都照顾得很好"
+   }
+  ]
+ },
+ {
+  "q": "对方突然变冷淡，你？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "观察两天，不行就谈一次"
+   },
+   {
+    "t": "ln",
+    "text": "开始自责，是不是我做错了什么"
+   },
+   {
+    "t": "zy",
+    "text": "嘴上说随他去，手上在打字"
+   },
+   {
+    "t": "hb",
+    "text": "松一口气，同时有点失落"
+   }
+  ]
+ },
+ {
+  "q": "你收到一束花，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "先拍照，然后想该怎么回礼"
+   },
+   {
+    "t": "zq",
+    "text": "直接说谢谢，我很喜欢"
+   },
+   {
+    "t": "js",
+    "text": "先问朋友：这算什么意思"
+   },
+   {
+    "t": "ms",
+    "text": "第一反应是：是不是送错了"
+   }
+  ]
+ },
+ {
+  "q": "对方记得你随口说过的细节，你？",
+  "opts": [
+   {
+    "t": "xj",
+    "text": "在心里给这段关系加了十分"
+   },
+   {
+    "t": "qg",
+    "text": "很感动，然后想自己有没有记住他的"
+   },
+   {
+    "t": "qx",
+    "text": "挺加分的，继续保持观察"
+   },
+   {
+    "t": "ln",
+    "text": "当晚就开始想以后的事"
+   }
+  ]
+ },
+ {
+  "q": "冷战第三天，要不要先低头？",
+  "opts": [
+   {
+    "t": "zy",
+    "text": "说不低头，然后把消息编辑好"
+   },
+   {
+    "t": "hb",
+    "text": "再等等，等久一点就不用说了"
+   },
+   {
+    "t": "yd",
+    "text": "想发，写了删，删了写"
+   },
+   {
+    "t": "zq",
+    "text": "发，为什么不能发"
+   }
+  ]
+ },
+ {
+  "q": "看到恋爱博主说「要欲擒故纵」，你？",
+  "opts": [
+   {
+    "t": "js",
+    "text": "记下来，准备拿去指导朋友"
+   },
+   {
+    "t": "ms",
+    "text": "存了，但完全不知道什么时候用"
+   },
+   {
+    "t": "xj",
+    "text": "开始设计一套完整的策略"
+   },
+   {
+    "t": "qg",
+    "text": "觉得太累了，还是真诚点好"
+   }
+  ]
+ },
+ {
+  "q": "对方的异性朋友发来消息，你？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "那是他的社交，我不管"
+   },
+   {
+    "t": "ln",
+    "text": "心里已经过了十遍剧情"
+   },
+   {
+    "t": "zy",
+    "text": "说不介意，然后问了三句"
+   },
+   {
+    "t": "hb",
+    "text": "装作没看见，其实有点在意"
+   }
+  ]
+ },
+ {
+  "q": "你想确认关系，会怎么做？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "等一个特别合适的时机，等到没有时机"
+   },
+   {
+    "t": "zq",
+    "text": "直接问：我们算什么"
+   },
+   {
+    "t": "js",
+    "text": "先让朋友帮忙试探一下"
+   },
+   {
+    "t": "ms",
+    "text": "继续等对方先说"
+   }
+  ]
+ },
+ {
+  "q": "对方说「我们不合适」，你？",
+  "opts": [
+   {
+    "t": "xj",
+    "text": "当晚把过去三个月重新演了一遍"
+   },
+   {
+    "t": "qg",
+    "text": "先安慰他，说没关系"
+   },
+   {
+    "t": "qx",
+    "text": "好，那祝你顺利"
+   },
+   {
+    "t": "ln",
+    "text": "问能不能再试试"
+   }
+  ]
+ },
+ {
+  "q": "对方说「随便你」，你？",
+  "opts": [
+   {
+    "t": "zy",
+    "text": "说那我就不管了，然后什么都管"
+   },
+   {
+    "t": "hb",
+    "text": "正好，我自己决定"
+   },
+   {
+    "t": "yd",
+    "text": "沉默，然后自己猜他的意思"
+   },
+   {
+    "t": "zq",
+    "text": "那我说了，你别后悔"
+   }
+  ]
+ },
+ {
+  "q": "情人节一个人，你？",
+  "opts": [
+   {
+    "t": "js",
+    "text": "组了个单身局，气氛热烈"
+   },
+   {
+    "t": "ms",
+    "text": "跟平时一样，没什么特别"
+   },
+   {
+    "t": "xj",
+    "text": "刷了一晚上别人的恋爱"
+   },
+   {
+    "t": "qg",
+    "text": "给朋友们都发了祝福"
+   }
+  ]
+ },
+ {
+  "q": "发现对方点赞了很多异性的照片，你？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "记录下来，作为判断依据"
+   },
+   {
+    "t": "ln",
+    "text": "开始对比自己和他们"
+   },
+   {
+    "t": "zy",
+    "text": "说不看，然后全看了一遍"
+   },
+   {
+    "t": "hb",
+    "text": "觉得果然不能太投入"
+   }
+  ]
+ },
+ {
+  "q": "别人问你喜欢什么类型，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "说不上来，看感觉"
+   },
+   {
+    "t": "zq",
+    "text": "说得很具体，一条一条列"
+   },
+   {
+    "t": "js",
+    "text": "先反问对方：你觉得我适合什么"
+   },
+   {
+    "t": "ms",
+    "text": "说得特别清楚，然后一个都没遇到"
+   }
+  ]
+ },
+ {
+  "q": "对方突然说「我想你了」，你？",
+  "opts": [
+   {
+    "t": "xj",
+    "text": "心跳一下，然后开始想怎么回才不显得太在意"
+   },
+   {
+    "t": "qg",
+    "text": "先问他今天是不是遇到什么事了"
+   },
+   {
+    "t": "qx",
+    "text": "我也想你，最近怎么样"
+   },
+   {
+    "t": "ln",
+    "text": "截图，反复看，然后失眠"
+   }
+  ]
+ },
+ {
+  "q": "要不要看对方手机？",
+  "opts": [
+   {
+    "t": "zy",
+    "text": "说不看，手已经伸出去了"
+   },
+   {
+    "t": "hb",
+    "text": "不看，我也不想被看"
+   },
+   {
+    "t": "yd",
+    "text": "想看，但不知道怎么开口"
+   },
+   {
+    "t": "zq",
+    "text": "直接问：能看吗"
+   }
+  ]
+ },
+ {
+  "q": "你妈问你有没有对象，你？",
+  "opts": [
+   {
+    "t": "js",
+    "text": "开始给她讲朋友的恋爱故事"
+   },
+   {
+    "t": "ms",
+    "text": "说在努力，其实没有"
+   },
+   {
+    "t": "xj",
+    "text": "说有个挺聊得来的（想象中）"
+   },
+   {
+    "t": "qg",
+    "text": "说先把自己过好"
+   }
+  ]
+ },
+ {
+  "q": "对方说「先做朋友吧」，你？",
+  "opts": [
+   {
+    "t": "qx",
+    "text": "好，那就朋友"
+   },
+   {
+    "t": "ln",
+    "text": "答应了，然后继续等"
+   },
+   {
+    "t": "zy",
+    "text": "说行，转身把他置顶取消了，又加回来"
+   },
+   {
+    "t": "hb",
+    "text": "好啊，朋友最安全"
+   }
+  ]
+ },
+ {
+  "q": "五年后你希望自己的感情是？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "希望那时候我终于会好好说话了"
+   },
+   {
+    "t": "zq",
+    "text": "希望是清楚的、坦荡的"
+   },
+   {
+    "t": "js",
+    "text": "希望我指导过的人都幸福，包括我"
+   },
+   {
+    "t": "ms",
+    "text": "希望能遇到一个让我不想逃的人"
+   }
+  ]
+ }
+];
+
+const KEY_ORDER = ["qx", "ln", "zy", "hb", "yd", "zq", "js", "ms", "xj", "qg"];
+let scores = {};
+let idx = 0;
+
+function maxPossible() {
+  const m = {};
+  KEY_ORDER.forEach(k => { m[k] = 0; });
+  QUESTIONS.forEach(item => item.opts.forEach(o => { m[o.t] += 1; }));
+  return m;
+}
+const MAXS = maxPossible();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = {};
+  KEY_ORDER.forEach(k => { scores[k] = 0; });
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function bestType() {
+  let best = KEY_ORDER[0];
+  KEY_ORDER.forEach(k => {
+    if (scores[k] / MAXS[k] > scores[best] / MAXS[best]) { best = k; }
+  });
+  return best;
+}
+
+function renderResult() {
+  const r = TYPES[bestType()];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[bestType()];
+  const text = "我的恋爱人格被鉴定为【" + r.title + "】" + r.emoji + " 你也来测测是什么 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测测你的恋爱脑含量有多高", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里召唤同款吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
