@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你的期末求生人格</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d;
+    color: #eef2ff;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(34,197,94,.20), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(74,222,128,.16), transparent 60%),
+      #0b0f1d;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tape {
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #4ade80, #22c55e, #4ade80);
+    margin-bottom: 26px;
+    box-shadow: 0 0 16px rgba(34,197,94,.20);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #4ade80;
+    border: 1px solid rgba(74,222,128,.16);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #4ade80; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point {
+    font-size: 13px;
+    color: #c7cdf0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .point b { color: #4ade80; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0f1d;
+    background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+    box-shadow: 0 6px 22px rgba(34,197,94,.20);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #c7cdf0;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4ade80, #22c55e); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #4ade80; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #151a30;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e9ff;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #4ade80; background: #1b2242; }
+
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #10121c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size: 56px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 30px; font-weight: 900; letter-spacing: 1px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.13);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7390; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(10,12,24,.9);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">期末生存观察站 · 出品</p>
+    <h1>测测你的<br><span class="hl">期末求生人格</span></h1>
+    <p class="sub">同一场期末，有人上岸，有人上香</p>
+    <div class="points">
+      <p class="point">✅ <b>启动时间</b>｜你什么时候才开始慌</p>
+      <p class="point">✅ <b>续航能力</b>｜能连熬几个通宵</p>
+      <p class="point">✅ <b>求生策略</b>｜你靠什么活过这一周</p>
+      <p class="point">✅ <b>人格鉴定</b>｜你的期末人设叫什么</p>
+    </div>
+    <p class="robot">📚</p>
+    <p class="disclaim">趣味测试仅供娱乐，祝你不挂科</p>
+    <button class="btn-main" type="button" onclick="start()">点击测试 →</button>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">🙂</p>
+      <p class="tag-line">期末求生人格鉴定结果</p>
+      <p class="title" id="r-title"></p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()">转发给同学，一起上香</button>
+    <button class="btn-sub" type="button" onclick="restart()">再测一遍</button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+const TYPES = {
+ "ts": {
+  "emoji": "📚",
+  "title": "图书馆钉子户型",
+  "color": "linear-gradient(160deg,#bbf7d0 0%,#15803d 100%)",
+  "chips": [
+   "开门就进",
+   "关门才走"
+  ],
+  "desc": "你的座位比宿舍的床还熟。开馆你在，闭馆你还在，保洁阿姨都认识你。你不一定学得最多，但你一定是待得最久的那个。",
+  "tip": "温馨提示：时长不等于效率，偶尔抬头看看周围。"
+ },
+ "tj": {
+  "emoji": "⚡",
+  "title": "考前突击王型",
+  "color": "linear-gradient(160deg,#fde68a 0%,#d97706 100%)",
+  "chips": [
+   "最后三天",
+   "效率惊人"
+  ],
+  "desc": "别人复习一个月，你复习三天，成绩还差不多。你在极限压力下的专注力堪称开挂，平时的你完全无法理解考前的你。",
+  "tip": "温馨提示：突击能过线，但过不了真正需要积累的坎。"
+ },
+ "bl": {
+  "emoji": "🛋️",
+  "title": "摆烂大师型",
+  "color": "linear-gradient(160deg,#e5e7eb 0%,#6b7280 100%)",
+  "chips": [
+   "无所谓",
+   "挂了再说"
+  ],
+  "desc": "书翻了两页，手机玩了四小时。你不是不想学，是已经放弃了挣扎，并且意外地平静。补考的事，补考的时候再说。",
+  "tip": "温馨提示：摆烂也是一种选择，只要你能承担结果。"
+ },
+ "bj": {
+  "emoji": "🗂️",
+  "title": "笔记收藏家型",
+  "color": "linear-gradient(160deg,#bfdbfe 0%,#1d4ed8 100%)",
+  "chips": [
+   "资料齐全",
+   "从没打开"
+  ],
+  "desc": "你的网盘里有 47 份复习资料、12 个学长的笔记、3 套真题。你收藏的时候很认真，收藏完就再也没打开过。",
+  "tip": "温馨提示：资料的价值在于看，不在于存。"
+ },
+ "xx": {
+  "emoji": "🕯️",
+  "title": "玄学祈祷者型",
+  "color": "linear-gradient(160deg,#ddd6fe 0%,#7c3aed 100%)",
+  "chips": [
+   "转发锦鲤",
+   "逢考必拜"
+  ],
+  "desc": "复习可以不复习，锦鲤必须转。考前你要拜孔子、拜学长、拜一切能拜的。你相信玄学，因为玄学是你唯一还控制得住的东西。",
+  "tip": "温馨提示：拜完之后，还是翻两页吧。"
+ },
+ "jw": {
+  "emoji": "📈",
+  "title": "宿舍卷王型",
+  "color": "linear-gradient(160deg,#fda4af 0%,#be123c 100%)",
+  "chips": [
+   "嘴上说不学",
+   "背地里刷题"
+  ],
+  "desc": "你永远说「我也没复习」，然后凌晨两点还在被窝里看网课。你不喜欢被看见努力，你喜欢被看见结果。",
+  "tip": "温馨提示：卷不丢人，装不卷才累。"
+ },
+ "tx": {
+  "emoji": "☕",
+  "title": "通宵战士型",
+  "color": "linear-gradient(160deg,#c7d2fe 0%,#4338ca 100%)",
+  "chips": [
+   "咖啡续命",
+   "天亮才睡"
+  ],
+  "desc": "你的复习时间是晚上十点到早上六点。你靠咖啡、泡面和意志力撑过每一个夜晚，第二天顶着黑眼圈进考场，居然还能写。",
+  "tip": "温馨提示：年轻不是无限额度，别一直透支付。"
+ },
+ "fq": {
+  "emoji": "🍃",
+  "title": "佛系及格党型",
+  "color": "linear-gradient(160deg,#a7f3d0 0%,#047857 100%)",
+  "chips": [
+   "六十万岁",
+   "多一分浪费"
+  ],
+  "desc": "你的目标是及格，不多不少。你精准地知道哪些章节必考、哪些可以放弃，用最少的力气拿到刚好的分数。这是一种智慧。",
+  "tip": "温馨提示：及格线很稳，但别把这种精准用在所有事上。"
+ },
+ "sk": {
+  "emoji": "🙋",
+  "title": "社恐提问者型",
+  "color": "linear-gradient(160deg,#fbcfe8 0%,#db2777 100%)",
+  "chips": [
+   "想问不敢问",
+   "自己憋着"
+  ],
+  "desc": "你有三个问题想问老师，一个都没问出口。你在群里打了半天字又删掉，最后自己查了两小时，还没查明白。",
+  "tip": "温馨提示：问一句的成本，远比你想的低。"
+ },
+ "xb": {
+  "emoji": "🎓",
+  "title": "全能学霸型",
+  "color": "linear-gradient(160deg,#fef08a 0%,#ca8a04 100%)",
+  "chips": [
+   "稳得可怕",
+   "还会押题"
+  ],
+  "desc": "你从开学第一周就在跟进度，期末对你来说只是走个流程。别人在熬夜，你在帮别人讲题，讲完还能顺手押中两道。",
+  "tip": "温馨提示：你已经很好了，记得也给自己留点生活。"
+ }
+};
+
+const QUESTIONS = [
+ {
+  "q": "距离考试还有两周，你？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "已经把图书馆座位定好了"
+   },
+   {
+    "t": "tj",
+    "text": "还早，最后三天再说"
+   },
+   {
+    "t": "bl",
+    "text": "两周？那还能再玩十天"
+   },
+   {
+    "t": "bj",
+    "text": "先把所有复习资料收集齐"
+   }
+  ]
+ },
+ {
+  "q": "老师说「这章是重点」，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先记下来，然后回去转发个锦鲤"
+   },
+   {
+    "t": "jw",
+    "text": "当场翻开，别人还没反应过来"
+   },
+   {
+    "t": "tx",
+    "text": "记下来，准备考前那晚看"
+   },
+   {
+    "t": "fq",
+    "text": "记下来，其他的就不看了"
+   }
+  ]
+ },
+ {
+  "q": "复习到一半发现完全看不懂，你？",
+  "opts": [
+   {
+    "t": "sk",
+    "text": "想问老师，打字打了半小时又删了"
+   },
+   {
+    "t": "xb",
+    "text": "翻回前面的章节，从头理一遍"
+   },
+   {
+    "t": "ts",
+    "text": "继续坐着，看不懂也坐着"
+   },
+   {
+    "t": "tj",
+    "text": "先跳过，赌它不考"
+   }
+  ]
+ },
+ {
+  "q": "室友在旁边打游戏，你？",
+  "opts": [
+   {
+    "t": "bl",
+    "text": "放下书，加入"
+   },
+   {
+    "t": "bj",
+    "text": "戴上耳机，继续整理笔记"
+   },
+   {
+    "t": "xx",
+    "text": "心里默念：让我考过我就戒游戏"
+   },
+   {
+    "t": "jw",
+    "text": "说「我也不学了」，然后偷偷看书"
+   }
+  ]
+ },
+ {
+  "q": "图书馆没座位了，你？",
+  "opts": [
+   {
+    "t": "tx",
+    "text": "去24小时自习室，反正也不打算睡"
+   },
+   {
+    "t": "fq",
+    "text": "回宿舍躺着看，看多少算多少"
+   },
+   {
+    "t": "sk",
+    "text": "在走廊站着看，不好意思去拼桌"
+   },
+   {
+    "t": "xb",
+    "text": "去教室，哪里都能学"
+   }
+  ]
+ },
+ {
+  "q": "老师布置了小组作业，你？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "主动承担最多那部分"
+   },
+   {
+    "t": "tj",
+    "text": "等最后两天再说"
+   },
+   {
+    "t": "bl",
+    "text": "找个组，然后什么都不干"
+   },
+   {
+    "t": "bj",
+    "text": "先把所有参考资料整理好发群里"
+   }
+  ]
+ },
+ {
+  "q": "复习资料有 300 页，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先拜一下，希望考的都是会的"
+   },
+   {
+    "t": "jw",
+    "text": "列个计划，每天 30 页"
+   },
+   {
+    "t": "tx",
+    "text": "计划考前那晚看完"
+   },
+   {
+    "t": "fq",
+    "text": "先看目录，挑重点"
+   }
+  ]
+ },
+ {
+  "q": "考前一周你感冒了，你？",
+  "opts": [
+   {
+    "t": "sk",
+    "text": "不敢跟老师说，自己扛着"
+   },
+   {
+    "t": "xb",
+    "text": "先休息两天，把状态调回来"
+   },
+   {
+    "t": "ts",
+    "text": "照常去图书馆，只是多带了纸巾"
+   },
+   {
+    "t": "tj",
+    "text": "完了，我的突击时间没了"
+   }
+  ]
+ },
+ {
+  "q": "同学说「这次考试很简单」，你？",
+  "opts": [
+   {
+    "t": "bl",
+    "text": "那我不看了"
+   },
+   {
+    "t": "bj",
+    "text": "把他说过的重点整理成一份文档"
+   },
+   {
+    "t": "xx",
+    "text": "太好了，那我转个锦鲤就稳了"
+   },
+   {
+    "t": "jw",
+    "text": "嘴上说那太好了，回去多刷了两套题"
+   }
+  ]
+ },
+ {
+  "q": "考试前一晚，你？",
+  "opts": [
+   {
+    "t": "tx",
+    "text": "通宵，反正也睡不着"
+   },
+   {
+    "t": "fq",
+    "text": "看两小时，然后睡觉"
+   },
+   {
+    "t": "sk",
+    "text": "想问问同学重点，又不好意思"
+   },
+   {
+    "t": "xb",
+    "text": "过一遍错题，十一点睡"
+   }
+  ]
+ },
+ {
+  "q": "早上八点的考试，你？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "六点就到了考场门口"
+   },
+   {
+    "t": "tj",
+    "text": "七点半起床，边跑边背"
+   },
+   {
+    "t": "bl",
+    "text": "闹钟响了五遍，最后没去"
+   },
+   {
+    "t": "bj",
+    "text": "带着整理好的笔记进场前再看一眼"
+   }
+  ]
+ },
+ {
+  "q": "你打开书的第一页，已经？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先合上，许个愿再打开"
+   },
+   {
+    "t": "jw",
+    "text": "已经翻过三遍了"
+   },
+   {
+    "t": "tx",
+    "text": "凌晨两点，第一页"
+   },
+   {
+    "t": "fq",
+    "text": "翻到老师划的那几页"
+   }
+  ]
+ },
+ {
+  "q": "群里有人发了往年真题，你？",
+  "opts": [
+   {
+    "t": "sk",
+    "text": "想要，但不好意思开口"
+   },
+   {
+    "t": "xb",
+    "text": "下载，做完，对答案"
+   },
+   {
+    "t": "ts",
+    "text": "下载，打印，带去图书馆"
+   },
+   {
+    "t": "tj",
+    "text": "下载，考前一晚看"
+   }
+  ]
+ },
+ {
+  "q": "复习时手机响了，你？",
+  "opts": [
+   {
+    "t": "bl",
+    "text": "拿起来就再也放不下"
+   },
+   {
+    "t": "bj",
+    "text": "看一眼，然后继续整理笔记"
+   },
+   {
+    "t": "xx",
+    "text": "是锦鲤群，必须回"
+   },
+   {
+    "t": "jw",
+    "text": "静音，翻过去继续写"
+   }
+  ]
+ },
+ {
+  "q": "通宵到凌晨四点，你？",
+  "opts": [
+   {
+    "t": "tx",
+    "text": "再来一杯咖啡，还能撑"
+   },
+   {
+    "t": "fq",
+    "text": "睡了，剩下的明天再看"
+   },
+   {
+    "t": "sk",
+    "text": "不敢睡，怕明天问不到人"
+   },
+   {
+    "t": "xb",
+    "text": "早就睡了，这个点醒才奇怪"
+   }
+  ]
+ },
+ {
+  "q": "考完第一门，你？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "直接去图书馆，下一门"
+   },
+   {
+    "t": "tj",
+    "text": "先睡一天，补回来"
+   },
+   {
+    "t": "bl",
+    "text": "解放了，剩下的听天由命"
+   },
+   {
+    "t": "bj",
+    "text": "把答案对一遍，估算分数"
+   }
+  ]
+ },
+ {
+  "q": "老师说「这道题必考」，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "记下来，然后祈祷它真的考"
+   },
+   {
+    "t": "jw",
+    "text": "背下来，一字不差"
+   },
+   {
+    "t": "tx",
+    "text": "抄在手上，考前再看"
+   },
+   {
+    "t": "fq",
+    "text": "只背这一道"
+   }
+  ]
+ },
+ {
+  "q": "你发现复习方向完全错了，你？",
+  "opts": [
+   {
+    "t": "sk",
+    "text": "不敢问任何人，自己硬啃"
+   },
+   {
+    "t": "xb",
+    "text": "立刻调整计划，重新分配时间"
+   },
+   {
+    "t": "ts",
+    "text": "反正在图书馆，换个方向继续"
+   },
+   {
+    "t": "tj",
+    "text": "算了，就按错的来，赌一把"
+   }
+  ]
+ },
+ {
+  "q": "室友凌晨还在背书，你？",
+  "opts": [
+   {
+    "t": "bl",
+    "text": "翻个身，继续睡"
+   },
+   {
+    "t": "bj",
+    "text": "爬起来，也整理了一份"
+   },
+   {
+    "t": "xx",
+    "text": "问他要不要一起拜一下"
+   },
+   {
+    "t": "jw",
+    "text": "其实我也在背，只是没说"
+   }
+  ]
+ },
+ {
+  "q": "成绩出来了，你？",
+  "opts": [
+   {
+    "t": "tx",
+    "text": "过了，通宵没白熬"
+   },
+   {
+    "t": "fq",
+    "text": "刚好六十，一分不多"
+   },
+   {
+    "t": "sk",
+    "text": "有几道题其实我会，就是没敢问"
+   },
+   {
+    "t": "xb",
+    "text": "正常发挥，没什么意外"
+   }
+  ]
+ },
+ {
+  "q": "距离下一门还有三天，你？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "已经坐在老位置了"
+   },
+   {
+    "t": "tj",
+    "text": "还有三天？可以先睡两天"
+   },
+   {
+    "t": "bl",
+    "text": "三天也看不完，算了"
+   },
+   {
+    "t": "bj",
+    "text": "把资料重新整理一遍"
+   }
+  ]
+ },
+ {
+  "q": "你想请教学长，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先问他当年拜的哪个"
+   },
+   {
+    "t": "jw",
+    "text": "问完自己再刷一遍"
+   },
+   {
+    "t": "tx",
+    "text": "问完就忘，反正也来不及"
+   },
+   {
+    "t": "fq",
+    "text": "只问：这门好过吗"
+   }
+  ]
+ },
+ {
+  "q": "你复习时睡着了，醒来发现，你？",
+  "opts": [
+   {
+    "t": "sk",
+    "text": "第一反应是：完了，没人叫我"
+   },
+   {
+    "t": "xb",
+    "text": "看一下时间，重新排计划"
+   },
+   {
+    "t": "ts",
+    "text": "还在图书馆，姿势都没变"
+   },
+   {
+    "t": "tj",
+    "text": "睡了四小时，还剩两天，够了"
+   }
+  ]
+ },
+ {
+  "q": "学校发了复习周通知，你？",
+  "opts": [
+   {
+    "t": "bl",
+    "text": "复习周？放假周吧"
+   },
+   {
+    "t": "bj",
+    "text": "开始做一份详细到小时的计划"
+   },
+   {
+    "t": "xx",
+    "text": "先去买了两支新笔，图个吉利"
+   },
+   {
+    "t": "jw",
+    "text": "别人还在看通知，我已经开始了"
+   }
+  ]
+ },
+ {
+  "q": "考场上遇到完全不会的题，你？",
+  "opts": [
+   {
+    "t": "tx",
+    "text": "凭着昨晚扫过的印象硬写"
+   },
+   {
+    "t": "fq",
+    "text": "写满，说不定给点分"
+   },
+   {
+    "t": "sk",
+    "text": "想举手问，又不敢"
+   },
+   {
+    "t": "xb",
+    "text": "先跳过，把会的拿满"
+   }
+  ]
+ },
+ {
+  "q": "你的复习计划，通常是？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "贴在桌前，按时执行"
+   },
+   {
+    "t": "tj",
+    "text": "写得很满，执行三天"
+   },
+   {
+    "t": "bl",
+    "text": "没有计划"
+   },
+   {
+    "t": "bj",
+    "text": "做了一份非常漂亮的计划表"
+   }
+  ]
+ },
+ {
+  "q": "有人跟你说「考前转发这个」，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "已经转了，还转给了全宿舍"
+   },
+   {
+    "t": "jw",
+    "text": "转完继续刷题"
+   },
+   {
+    "t": "tx",
+    "text": "转了，顺手许了个愿"
+   },
+   {
+    "t": "fq",
+    "text": "转了，反正也不亏"
+   }
+  ]
+ },
+ {
+  "q": "你复习到想哭，你？",
+  "opts": [
+   {
+    "t": "sk",
+    "text": "忍着，不敢让室友看见"
+   },
+   {
+    "t": "xb",
+    "text": "停下来，去跑一圈再回来"
+   },
+   {
+    "t": "ts",
+    "text": "哭完继续看，位置不能浪费"
+   },
+   {
+    "t": "tj",
+    "text": "哭完发现更慌了，赶紧看"
+   }
+  ]
+ },
+ {
+  "q": "考试当天早上，你？",
+  "opts": [
+   {
+    "t": "bl",
+    "text": "还在床上，考虑要不要去"
+   },
+   {
+    "t": "bj",
+    "text": "把笔记最后翻了一遍"
+   },
+   {
+    "t": "xx",
+    "text": "出门前拜了一下"
+   },
+   {
+    "t": "jw",
+    "text": "已经在考场外背了半小时"
+   }
+  ]
+ },
+ {
+  "q": "你看到别人在疯狂刷题，你？",
+  "opts": [
+   {
+    "t": "tx",
+    "text": "我也刷，谁怕谁"
+   },
+   {
+    "t": "fq",
+    "text": "他刷他的，我过我的"
+   },
+   {
+    "t": "sk",
+    "text": "突然很慌，但又不敢问"
+   },
+   {
+    "t": "xb",
+    "text": "按自己的节奏来"
+   }
+  ]
+ },
+ {
+  "q": "你的书桌，通常是？",
+  "opts": [
+   {
+    "t": "ts",
+    "text": "永远摊着书，随时能学"
+   },
+   {
+    "t": "tj",
+    "text": "考前一周才会出现书"
+   },
+   {
+    "t": "bl",
+    "text": "书在，但压在零食下面"
+   },
+   {
+    "t": "bj",
+    "text": "资料码得很整齐，就是没翻"
+   }
+  ]
+ },
+ {
+  "q": "考完最后一门，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先去还愿"
+   },
+   {
+    "t": "jw",
+    "text": "估完分，开始看下学期的课"
+   },
+   {
+    "t": "tx",
+    "text": "回宿舍睡到第二天下午"
+   },
+   {
+    "t": "fq",
+    "text": "过了就行，庆祝一下"
+   }
+  ]
+ }
+];
+
+const KEY_ORDER = ["ts", "tj", "bl", "bj", "xx", "jw", "tx", "fq", "sk", "xb"];
+let scores = {};
+let idx = 0;
+
+function maxPossible() {
+  const m = {};
+  KEY_ORDER.forEach(k => { m[k] = 0; });
+  QUESTIONS.forEach(item => item.opts.forEach(o => { m[o.t] += 1; }));
+  return m;
+}
+const MAXS = maxPossible();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = {};
+  KEY_ORDER.forEach(k => { scores[k] = 0; });
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function bestType() {
+  let best = KEY_ORDER[0];
+  KEY_ORDER.forEach(k => {
+    if (scores[k] / MAXS[k] > scores[best] / MAXS[best]) { best = k; }
+  });
+  return best;
+}
+
+function renderResult() {
+  const r = TYPES[bestType()];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[bestType()];
+  const text = "我的期末求生人格是【" + r.title + "】" + r.emoji + " 你也来测测是什么 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测测你的期末求生人格", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里召唤同款吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
