@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你是哪位历史人物</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d; color: #eef2ff; display: flex; justify-content: center;
+  }
+  .app {
+    width: 100%; max-width: 480px; min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(180,83,9,.22), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(251,191,36,.16), transparent 60%),
+      #0b0f1d;
+    position: relative; overflow: hidden; padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .tape { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #fbbf24, #b45309, #fbbf24); margin-bottom: 26px; box-shadow: 0 0 16px rgba(180,83,9,.22); }
+  .badge { display: inline-block; font-size: 12px; letter-spacing: 2px; color: #fbbf24; border: 1px solid rgba(251,191,36,.16); border-radius: 999px; padding: 5px 14px; margin-bottom: 18px; }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #fbbf24; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point { font-size: 13px; color: #c7cdf0; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; line-height: 1.5; }
+  .point b { color: #fbbf24; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main { width: 100%; border: none; border-radius: 14px; padding: 16px 0; font-size: 17px; font-weight: 700; color: #0b0f1d; background: linear-gradient(90deg, #fbbf24 0%, #b45309 100%); box-shadow: 0 6px 22px rgba(180,83,9,.22); cursor: pointer; }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub { width: 100%; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 13px 0; font-size: 15px; color: #c7cdf0; background: transparent; margin-top: 12px; cursor: pointer; }
+  .btn-sub:active { transform: scale(.98); }
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #b45309); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #fbbf24; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt { width: 100%; text-align: left; background: #151a30; border: 1.5px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.5; color: #e5e9ff; margin-bottom: 12px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .opt:active { border-color: #fbbf24; background: #1b2242; }
+  .card { border-radius: 20px; padding: 28px 22px 24px 22px; text-align: center; color: #10121c; margin-bottom: 20px; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
+  .card .emoji { font-size: 56px; line-height: 1.1; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 34px; font-weight: 900; letter-spacing: 2px; margin-bottom: 4px; }
+  .card .meta { font-size: 12px; opacity: .7; margin-bottom: 12px; letter-spacing: 1px; }
+  .match { display: inline-block; background: rgba(0,0,0,.14); border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+  .card .chips { margin-bottom: 14px; }
+  .chip { display: inline-block; background: rgba(0,0,0,.13); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; margin: 0 4px 6px 4px; }
+  .card .desc { font-size: 14px; line-height: 1.85; text-align: left; background: rgba(255,255,255,.5); border-radius: 12px; padding: 14px; margin-bottom: 8px; }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .card .also { font-size: 12px; opacity: .8; text-align: left; margin-top: 10px; line-height: 1.7; }
+  .toast { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%) translateY(20px); background: rgba(10,12,24,.9); color: #fff; font-size: 13px; padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all .3s ease; max-width: 82%; text-align: center; z-index: 99; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">历史人格档案馆 · 出品</p>
+    <h1>测测你是<br>哪位<span class="hl">历史人物</span></h1>
+    <p class="sub">50 位改变过历史的人，看看你身上有谁</p>
+    <div class="points">
+      <p class="point">✅ <b>十维画像</b>｜决策、创造、共情、执行，十条线一起测</p>
+      <p class="point">✅ <b>50 位人物</b>｜从管仲到图灵，横跨两千五百年</p>
+      <p class="point">✅ <b>相似度算法</b>｜不是随机抽，是真实算出来的匹配度</p>
+      <p class="point">✅ <b>人格鉴定</b>｜你身上住着谁</p>
+    </div>
+    <p class="robot">🏛️</p>
+    <p class="disclaim">趣味测试仅供娱乐，人格是活的，不必被一个名字框住</p>
+    <button class="btn-main" type="button" onclick="start()">点击测试 →</button>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">📜</p>
+      <p class="tag-line">历史人格鉴定结果</p>
+      <p class="title" id="r-title"></p>
+      <p class="meta" id="r-meta"></p>
+      <p><span class="match" id="r-match"></span></p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+      <p class="also" id="r-also"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()">转发到群里，看看都是谁转世</button>
+    <button class="btn-sub" type="button" onclick="restart()">再测一遍</button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+const DIMS = ["ld", "st", "cr", "sk", "rg", "em", "rk", "ex", "gr", "ec"];
+const TYPES = [
+ {
+  "name": "管仲",
+  "meta": "春秋 · 齐国 · 经济治理",
+  "emoji": "⚖️",
+  "chips": [
+   "制度设计",
+   "富国为先"
+  ],
+  "desc": "你不喜欢亲自冲在最前面，你更在意那套让所有人自动运转的规则。别人盯着眼前的一城一地，你在算整个盘子怎么转起来，从哪收、往哪投、让谁先富。",
+  "tip": "你的强项是布局，但布局离了执行者就只是纸面。",
+  "p": {
+   "st": 5,
+   "ec": 4,
+   "ld": 3
+  },
+  "color": "linear-gradient(160deg,#ffd257 0%,#f59e0b 100%)"
+ },
+ {
+  "name": "商鞅",
+  "meta": "战国 · 秦国 · 制度变革",
+  "emoji": "📏",
+  "chips": [
+   "规则至上",
+   "不怕得罪人"
+  ],
+  "desc": "你相信好制度比好人可靠。你做事不留情面，因为你知道一旦留了口子，整套规则就会塌。你容易得罪人，但你推动的事往往真的改变了局面。",
+  "tip": "规则要立得住，也要留一条让人活的路。",
+  "p": {
+   "st": 4,
+   "rg": 5,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#a78bfa 0%,#7c3aed 100%)"
+ },
+ {
+  "name": "诸葛亮",
+  "meta": "三国 · 蜀汉 · 谋略统筹",
+  "emoji": "🪶",
+  "chips": [
+   "算得极细",
+   "事必躬亲"
+  ],
+  "desc": "你是那种把事情想到第五步的人。别人还在讨论要不要做，你已经在算粮草、路线和退路。你不太放心把事交给别人，最后常常把自己累到极限。",
+  "tip": "会做事的人很多，会放手的人才走得远。",
+  "p": {
+   "st": 5,
+   "ld": 4,
+   "rg": 3
+  },
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 100%)"
+ },
+ {
+  "name": "王安石",
+  "meta": "北宋 · 变法与文学",
+  "emoji": "📜",
+  "chips": [
+   "认死理",
+   "笔头硬"
+  ],
+  "desc": "你有一套自己坚信的道理，并且愿意为它跟所有人争。你文笔好、逻辑硬，可惜常常低估了人心的阻力。你不是不懂人情，你是觉得不该迁就。",
+  "tip": "对的事，也要找对的做法和时机。",
+  "p": {
+   "rg": 4,
+   "st": 3,
+   "ex": 3,
+   "gr": 3
+  },
+  "color": "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)"
+ },
+ {
+  "name": "郑和",
+  "meta": "明代 · 七下西洋",
+  "emoji": "⛵",
+  "chips": [
+   "敢开船",
+   "执行力惊人"
+  ],
+  "desc": "你是那种「先把船开出去」的人。别人在论证风险，你已经在组织人手、点算物资。你胆子大但不莽撞，因为你清楚背后有几百条命跟着你。",
+  "tip": "走得远的人，往往也最会算账。",
+  "p": {
+   "ld": 3,
+   "ec": 5,
+   "rk": 4
+  },
+  "color": "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)"
+ },
+ {
+  "name": "韩信",
+  "meta": "西汉 · 军事谋略",
+  "emoji": "🎯",
+  "chips": [
+   "以少胜多",
+   "算得准"
+  ],
+  "desc": "你擅长在资源不如人的时候赢。你不靠热血，靠的是把对方的每一步都算进去，然后在一个谁也想不到的地方下手。你不太会做人，但极会做事。",
+  "tip": "你的短板从不在战场，在人情。",
+  "p": {
+   "st": 5,
+   "ld": 3,
+   "rk": 3
+  },
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)"
+ },
+ {
+  "name": "岳飞",
+  "meta": "南宋 · 军事与气节",
+  "emoji": "🗡️",
+  "chips": [
+   "硬骨头",
+   "带得动人"
+  ],
+  "desc": "你身上有种不太合时宜的直。该低头的时候你不肯，该退的时候你偏要往前。你带人靠的不是权术，是别人真的信你，愿意跟着你。",
+  "tip": "原则值得守，但表达方式可以更聪明。",
+  "p": {
+   "gr": 5,
+   "ld": 4,
+   "em": 3
+  },
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#6366f1 100%)"
+ },
+ {
+  "name": "张衡",
+  "meta": "东汉 · 天文与机械",
+  "emoji": "🌌",
+  "chips": [
+   "仰望星空",
+   "动手造器"
+  ],
+  "desc": "你既爱想，也爱做。别人研究天象只是记录，你非要造个东西把它测出来。你的好奇心和动手能力很少同时出现在一个人身上，但你两样都有。",
+  "tip": "你缺的从来不是想法，是把想法做完的时间。",
+  "p": {
+   "sk": 5,
+   "cr": 4,
+   "rg": 3
+  },
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)"
+ },
+ {
+  "name": "祖冲之",
+  "meta": "南北朝 · 数学与历法",
+  "emoji": "🔢",
+  "chips": [
+   "死磕精度",
+   "反复验算"
+  ],
+  "desc": "你对「差一点」极度不适。别人算到能用的程度就停，你要算到不能再准。你耐得住枯燥，因为你知道精度本身就是一种力量。",
+  "tip": "世界上大多数人不是不聪明，是不肯算第二遍。",
+  "p": {
+   "rg": 5,
+   "sk": 4,
+   "gr": 3
+  },
+  "color": "linear-gradient(160deg,#5eead4 0%,#0d9488 100%)"
+ },
+ {
+  "name": "沈括",
+  "meta": "北宋 · 博物与科学",
+  "emoji": "🔭",
+  "chips": [
+   "什么都想懂",
+   "笔记成瘾"
+  ],
+  "desc": "你是个百科全书式的杂食动物。天文、地理、医药、音律，你都想弄明白，还都要记下来。你的笔记本比很多人的作品还厚。",
+  "tip": "广度已经够了，试着在一个点上扎到底。",
+  "p": {
+   "sk": 5,
+   "rg": 4,
+   "ex": 3
+  },
+  "color": "linear-gradient(160deg,#e2e8f0 0%,#64748b 100%)"
+ },
+ {
+  "name": "郭守敬",
+  "meta": "元代 · 天文与水利",
+  "emoji": "📐",
+  "chips": [
+   "测得准",
+   "干得实"
+  ],
+  "desc": "你不太爱说话，但你测出来的数字别人绕不过去。你既能在纸上推演，也能在工地上盯着把东西修出来，这种「两边都行」的人极少。",
+  "tip": "你做的事往往要几十年后才被看见。",
+  "p": {
+   "rg": 5,
+   "sk": 4,
+   "ec": 3
+  },
+  "color": "linear-gradient(160deg,#ffd257 0%,#f59e0b 100%)"
+ },
+ {
+  "name": "李时珍",
+  "meta": "明代 · 医药与博物",
+  "emoji": "🌿",
+  "chips": [
+   "走得远",
+   "记得细"
+  ],
+  "desc": "你相信答案在現場，不在书里。为了确认一味药，你愿意走几十里路、问几十个人。你的成就不是灵感，是一点一点试出来、走出来的。",
+  "tip": "你的方法很慢，但它是最靠得住的那种慢。",
+  "p": {
+   "gr": 5,
+   "sk": 4,
+   "rg": 4
+  },
+  "color": "linear-gradient(160deg,#a78bfa 0%,#7c3aed 100%)"
+ },
+ {
+  "name": "张仲景",
+  "meta": "东汉 · 医学",
+  "emoji": "🩺",
+  "chips": [
+   "对症下药",
+   "心里有人"
+  ],
+  "desc": "你做事讲究「先看清楚再动手」。你不喜欢拍脑袋，也不喜欢空谈道理，你要的是能落地的方案，而且这个方案得对具体的人有用。",
+  "tip": "你常常先照顾别人，最后才想起自己。",
+  "p": {
+   "rg": 4,
+   "em": 4,
+   "sk": 3
+  },
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 100%)"
+ },
+ {
+  "name": "华佗",
+  "meta": "东汉 · 医者",
+  "emoji": "🌱",
+  "chips": [
+   "手上有活",
+   "敢为人先"
+  ],
+  "desc": "你是那种动手比说话快的人。别人还在争论方案，你已经上手解决了。你不怕冒险，因为你的手比你的嘴更有把握。",
+  "tip": "你的手艺救过很多人，也别忘了救自己。",
+  "p": {
+   "em": 4,
+   "ec": 4,
+   "cr": 3
+  },
+  "color": "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)"
+ },
+ {
+  "name": "毕昇",
+  "meta": "北宋 · 活字印刷",
+  "emoji": "🔡",
+  "chips": [
+   "换个做法",
+   "小处革新"
+  ],
+  "desc": "你不满足于「照老办法来」。一件所有人都在做的小事，你能盯出改良的空间，然后用一个很朴素的巧思把它彻底改掉。",
+  "tip": "真正的革新，常常长得毫不起眼。",
+  "p": {
+   "cr": 5,
+   "ec": 4
+  },
+  "color": "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)"
+ },
+ {
+  "name": "蔡伦",
+  "meta": "东汉 · 造纸",
+  "emoji": "📄",
+  "chips": [
+   "改良派",
+   "落地强"
+  ],
+  "desc": "你擅长把「能用但很贵」的东西，变成「谁都用得起」。你不追求惊艳，你追求普及。你的贡献不在台前，而在所有人的日常里。",
+  "tip": "让东西变便宜，是一种被低估的才华。",
+  "p": {
+   "ec": 5,
+   "cr": 4
+  },
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)"
+ },
+ {
+  "name": "鲁班",
+  "meta": "春秋 · 工匠",
+  "emoji": "🪚",
+  "chips": [
+   "手上功夫",
+   "就地取材"
+  ],
+  "desc": "你的智慧长在手上。别人讲道理，你直接做一个出来。你能用最普通的材料，做出最顺手的东西，然后教给所有人。",
+  "tip": "你的经验值得写下来，别只留在手上。",
+  "p": {
+   "ec": 5,
+   "cr": 3,
+   "rg": 3
+  },
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#6366f1 100%)"
+ },
+ {
+  "name": "李冰",
+  "meta": "战国 · 都江堰",
+  "emoji": "🌊",
+  "chips": [
+   "系统工程",
+   "一劳永逸"
+  ],
+  "desc": "你做事的方式是「一次做对，管两千年」。你不会为了快而省掉该有的结构，你宁可多花时间，也要让它自己运转下去。",
+  "tip": "你留下的东西，比你说过的话长久得多。",
+  "p": {
+   "rg": 5,
+   "ec": 5
+  },
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)"
+ },
+ {
+  "name": "詹天佑",
+  "meta": "清末民初 · 铁路工程",
+  "emoji": "🛤️",
+  "chips": [
+   "硬啃难题",
+   "亲自上工地"
+  ],
+  "desc": "别人说「这地方修不了」，你的反应是「那我换个修法」。你既懂原理，也肯蹲在现场，最难的那一段你从来都是自己上。",
+  "tip": "你证明过：条件差不是做不成的理由。",
+  "p": {
+   "rg": 5,
+   "ec": 4,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#5eead4 0%,#0d9488 100%)"
+ },
+ {
+  "name": "钱学森",
+  "meta": "现代 · 航天科学",
+  "emoji": "🚀",
+  "chips": [
+   "体系思维",
+   "从零搭起"
+  ],
+  "desc": "你的能力不是解一道题，是搭一整套体系。你能把一群聪明人组织起来，让每个人都在对的位置上，最后做成一件谁都没做过的事。",
+  "tip": "你太习惯扛事，偶尔也该允许别人替你扛。",
+  "p": {
+   "rg": 5,
+   "sk": 4,
+   "ld": 3
+  },
+  "color": "linear-gradient(160deg,#e2e8f0 0%,#64748b 100%)"
+ },
+ {
+  "name": "袁隆平",
+  "meta": "现代 · 农业科学",
+  "emoji": "🌾",
+  "chips": [
+   "下田",
+   "几十年一件事"
+  ],
+  "desc": "你不喜欢待在办公室里谈理论。你的答案在田里，在太阳底下，在一次又一次的失败里。你能把一件极其枯燥的事做几十年，还做得兴致勃勃。",
+  "tip": "你的坚持救了很多人，也别忘了歇一歇。",
+  "p": {
+   "ec": 4,
+   "gr": 5,
+   "em": 4
+  },
+  "color": "linear-gradient(160deg,#ffd257 0%,#f59e0b 100%)"
+ },
+ {
+  "name": "屠呦呦",
+  "meta": "现代 · 药学",
+  "emoji": "🧪",
+  "chips": [
+   "翻古籍",
+   "反复试"
+  ],
+  "desc": "你是那种能在故纸堆里找到线索，又能在实验室里验证到底的人。你不太会表达自己，也不太在意署名，你只在意这件事到底成不成。",
+  "tip": "功劳常常来得比你应得的晚，但会来。",
+  "p": {
+   "rg": 5,
+   "gr": 5,
+   "sk": 3
+  },
+  "color": "linear-gradient(160deg,#a78bfa 0%,#7c3aed 100%)"
+ },
+ {
+  "name": "徐霞客",
+  "meta": "明代 · 地理考察",
+  "emoji": "🥾",
+  "chips": [
+   "说走就走",
+   "亲自去看"
+  ],
+  "desc": "你受不了「听说」这两个字。别人转述的风景你不信，你要自己走一遍、看一眼、记下来。你为此吃了很多苦，但你从不觉得那是苦。",
+  "tip": "你走的路没人报销，但你走成了自己的。",
+  "p": {
+   "rk": 5,
+   "sk": 5,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 100%)"
+ },
+ {
+  "name": "玄奘",
+  "meta": "唐代 · 求法与译经",
+  "emoji": "🕯️",
+  "chips": [
+   "一个人上路",
+   "十年不改"
+  ],
+  "desc": "你一旦认定一件事，就不太需要别人同意。你能独自走很远的路，吃很多说不出口的苦，只为了把一个问题彻底弄明白。",
+  "tip": "你走得比谁都远，也别忘了回头看看。",
+  "p": {
+   "gr": 5,
+   "sk": 5,
+   "rk": 4
+  },
+  "color": "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)"
+ },
+ {
+  "name": "孔子",
+  "meta": "春秋 · 教育与思想",
+  "emoji": "🏛️",
+  "chips": [
+   "有教无类",
+   "讲得明白"
+  ],
+  "desc": "你最大的本事是「把人讲明白」。你不一定是最聪明的那一个，但你懂得怎么让一个普通人听懂复杂的事，并且愿意去做。你天生适合带人。",
+  "tip": "你教了很多人，也要允许自己被人教。",
+  "p": {
+   "em": 5,
+   "ex": 4,
+   "sk": 4
+  },
+  "color": "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)"
+ },
+ {
+  "name": "老子",
+  "meta": "春秋 · 思想",
+  "emoji": "☯️",
+  "chips": [
+   "看得透",
+   "说得少"
+  ],
+  "desc": "你看事情习惯往后退三步。别人在争对错，你在看这件事为什么会发生。你的话很少，但每一句都让人想很久。",
+  "tip": "你看得太透，有时会显得不太想参与。",
+  "p": {
+   "sk": 5,
+   "cr": 4
+  },
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)"
+ },
+ {
+  "name": "屈原",
+  "meta": "战国 · 文学",
+  "emoji": "🌿",
+  "chips": [
+   "写得美",
+   "认死理"
+  ],
+  "desc": "你的情绪浓度比常人高，表达欲也强。你能把心里的东西写成别人抄在本子上的句子，但你也容易把一件事想到极端，然后不肯回头。",
+  "tip": "你的敏感是天赋，别让它反过来伤你。",
+  "p": {
+   "ex": 5,
+   "cr": 4,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#6366f1 100%)"
+ },
+ {
+  "name": "司马迁",
+  "meta": "西汉 · 史学",
+  "emoji": "📖",
+  "chips": [
+   "扛得住",
+   "写得实"
+  ],
+  "desc": "你能在最难的时候把一件事做完。你知道真相往往不好看，但你还是选择记下来，哪怕代价落在自己身上。你的耐力惊人。",
+  "tip": "你替很多人留了名字，也该替自己留一点。",
+  "p": {
+   "gr": 5,
+   "ex": 4,
+   "rg": 4
+  },
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)"
+ },
+ {
+  "name": "李白",
+  "meta": "唐代 · 诗歌",
+  "emoji": "🌙",
+  "chips": [
+   "天马行空",
+   "不受拘束"
+  ],
+  "desc": "你身上有种不太受管束的野。你的想法来得快、去得也快，但只要抓住一次，就足够惊艳。你讨厌重复，讨厌被安排，讨厌一切「应该」。",
+  "tip": "自由很贵，记得给自己留个落脚的地方。",
+  "p": {
+   "cr": 5,
+   "ex": 4,
+   "rk": 3
+  },
+  "color": "linear-gradient(160deg,#5eead4 0%,#0d9488 100%)"
+ },
+ {
+  "name": "杜甫",
+  "meta": "唐代 · 诗歌",
+  "emoji": "🍂",
+  "chips": [
+   "心里装着别人",
+   "写得沉"
+  ],
+  "desc": "你的共情能力几乎是负担。别人的难处你能感同身受，甚至比当事人还记得久。你写下的东西不华丽，但每一句都压得住。",
+  "tip": "你替很多人难过过，也该有人替你难过。",
+  "p": {
+   "em": 5,
+   "ex": 4,
+   "gr": 3
+  },
+  "color": "linear-gradient(160deg,#e2e8f0 0%,#64748b 100%)"
+ },
+ {
+  "name": "苏轼",
+  "meta": "北宋 · 文学与治理",
+  "emoji": "🍵",
+  "chips": [
+   "什么都行",
+   "苦中作乐"
+  ],
+  "desc": "你是那种被扔到哪里都能活得好的人。写诗、做菜、修堤、交朋友，你样样都来。你不是没有痛苦，你只是有一套把痛苦变成作品的本事。",
+  "tip": "你的豁达是真的，但不必永远扮演豁达。",
+  "p": {
+   "cr": 4,
+   "ex": 4,
+   "em": 4,
+   "ld": 3
+  },
+  "color": "linear-gradient(160deg,#ffd257 0%,#f59e0b 100%)"
+ },
+ {
+  "name": "王羲之",
+  "meta": "东晋 · 书法",
+  "emoji": "🖌️",
+  "chips": [
+   "一笔一划",
+   "写到极致"
+  ],
+  "desc": "你对「手感」有近乎苛刻的要求。同一个字你能写一百遍，只为那一点说不清的分寸。你的成就来自重复，而不是灵感。",
+  "tip": "极致很美，但别让它变成自我消耗。",
+  "p": {
+   "cr": 5,
+   "rg": 4
+  },
+  "color": "linear-gradient(160deg,#a78bfa 0%,#7c3aed 100%)"
+ },
+ {
+  "name": "鲁迅",
+  "meta": "现代 · 文学与批判",
+  "emoji": "🖋️",
+  "chips": [
+   "看得准",
+   "说得狠"
+  ],
+  "desc": "你受不了含糊。别人绕过去的問題，你偏要指出来，还要说得让人睡不着。你的表达像刀，因为你知道含糊本身就是一种帮凶。",
+  "tip": "你的锋利保护了很多人，也孤立了自己。",
+  "p": {
+   "ex": 5,
+   "em": 4,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 100%)"
+ },
+ {
+  "name": "老舍",
+  "meta": "现代 · 文学",
+  "emoji": "🏮",
+  "chips": [
+   "写得暖",
+   "看得见小人物"
+  ],
+  "desc": "你的笔对着最普通的人。你不写英雄，你写那些在生活里挣扎、还努力保持体面的人。你的幽默里总有一点心酸。",
+  "tip": "你太懂别人的苦，也记得说说自己的。",
+  "p": {
+   "em": 5,
+   "ex": 4,
+   "cr": 3
+  },
+  "color": "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)"
+ },
+ {
+  "name": "梅兰芳",
+  "meta": "现代 · 戏曲",
+  "emoji": "🎭",
+  "chips": [
+   "台上一分钟",
+   "台下十年功"
+  ],
+  "desc": "你是那种把「体面」做到极致的人。一个眼神、一个转身，你都要磨到挑不出毛病。你尊重传统，但从不停止改良。",
+  "tip": "你在台上光芒万丈，台下也要有人接住你。",
+  "p": {
+   "cr": 4,
+   "ex": 4,
+   "rg": 4
+  },
+  "color": "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)"
+ },
+ {
+  "name": "达芬奇",
+  "meta": "文艺复兴 · 全才",
+  "emoji": "🎨",
+  "chips": [
+   "什么都好奇",
+   "样样都碰"
+  ],
+  "desc": "你的问题比答案多。解剖、飞行、绘画、机械，你都想弄明白，而且真的会去试。你留下的很多作品没完成，因为你又对别的东西好奇了。",
+  "tip": "你的广度罕见，缺的只是「做完」这一下。",
+  "p": {
+   "cr": 5,
+   "sk": 5,
+   "rk": 3
+  },
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)"
+ },
+ {
+  "name": "米开朗基罗",
+  "meta": "文艺复兴 · 雕塑",
+  "emoji": "🗿",
+  "chips": [
+   "跟石头较劲",
+   "追求完美"
+  ],
+  "desc": "你相信好东西是「凿」出来的。你不怕慢，不怕累，也不怕别人不理解。你对成品的要求近乎残酷，宁可推翻重来。",
+  "tip": "你对自己太狠了，偶尔也该满意一次。",
+  "p": {
+   "cr": 5,
+   "gr": 4,
+   "rg": 3
+  },
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#6366f1 100%)"
+ },
+ {
+  "name": "牛顿",
+  "meta": "近代 · 物理学",
+  "emoji": "🍎",
+  "chips": [
+   "追问到底",
+   "严密推演"
+  ],
+  "desc": "你不接受「大概是这样」。一件事只要没被证明，你就会一直想，想到把它拆成最基础的几条规律。你的专注力近乎不合群。",
+  "tip": "你看得见宇宙，有时看不见身边的人。",
+  "p": {
+   "sk": 5,
+   "rg": 5
+  },
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)"
+ },
+ {
+  "name": "爱因斯坦",
+  "meta": "现代 · 物理学",
+  "emoji": "🪐",
+  "chips": [
+   "想象先行",
+   "敢推翻常识"
+  ],
+  "desc": "你习惯先在心里「看见」一件事，再去证明它。你不怕推翻别人奉为常识的东西，因为你相信直觉里藏着答案。",
+  "tip": "你的想象改变了世界，也别忘了世界里的具体的人。",
+  "p": {
+   "sk": 5,
+   "cr": 4,
+   "rk": 3
+  },
+  "color": "linear-gradient(160deg,#5eead4 0%,#0d9488 100%)"
+ },
+ {
+  "name": "居里夫人",
+  "meta": "现代 · 物理化学",
+  "emoji": "⚗️",
+  "chips": [
+   "耐得住",
+   "一遍遍提纯"
+  ],
+  "desc": "你能在极其枯燥的条件下坚持很久。别人看到的是成果，你知道那是几千次重复里的一次成功。你不擅长争取，但你从没停过。",
+  "tip": "你值得的比你以为的多，包括被好好对待。",
+  "p": {
+   "rg": 5,
+   "gr": 5,
+   "cr": 3
+  },
+  "color": "linear-gradient(160deg,#e2e8f0 0%,#64748b 100%)"
+ },
+ {
+  "name": "爱迪生",
+  "meta": "近代 · 发明",
+  "emoji": "💡",
+  "chips": [
+   "试一千次",
+   "做成产品"
+  ],
+  "desc": "你不相信「失败」，你只相信「这个方法不行」。你能把一个想法反复试到能用，再把它变成所有人都买得起的东西。",
+  "tip": "你太擅长做事，偶尔也该想想为什么做。",
+  "p": {
+   "ec": 5,
+   "cr": 4,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#ffd257 0%,#f59e0b 100%)"
+ },
+ {
+  "name": "达尔文",
+  "meta": "近代 · 生物学",
+  "emoji": "🐢",
+  "chips": [
+   "观察二十年",
+   "不急下结论"
+  ],
+  "desc": "你有一种罕见的耐心：先把材料攒够，再说话。别人急着发表观点，你愿意等二十年。你的结论一旦说出，就很难被推翻。",
+  "tip": "你等得起，但有些话该说的时候还是要说。",
+  "p": {
+   "sk": 5,
+   "gr": 4,
+   "rg": 4
+  },
+  "color": "linear-gradient(160deg,#a78bfa 0%,#7c3aed 100%)"
+ },
+ {
+  "name": "莎士比亚",
+  "meta": "文艺复兴 · 戏剧",
+  "emoji": "🎬",
+  "chips": [
+   "会写人",
+   "句句能演"
+  ],
+  "desc": "你极懂人。你知道一个人嘴上说什么、心里想什么、最后会做什么，并且能把这三层同时写进一句话里。你的表达天生带戏。",
+  "tip": "你看透了所有人，也别把自己看丢了。",
+  "p": {
+   "ex": 5,
+   "cr": 4
+  },
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 100%)"
+ },
+ {
+  "name": "贝多芬",
+  "meta": "近代 · 音乐",
+  "emoji": "🎼",
+  "chips": [
+   "跟命运硬碰",
+   "写到自己极限"
+  ],
+  "desc": "你身上有一股不服。越是有人说「不可能」，你越要做给他们看。你的作品里有怒气，也有温柔，两者从来不分开。",
+  "tip": "你可以不向命运低头，但要允许自己休息。",
+  "p": {
+   "gr": 5,
+   "cr": 5
+  },
+  "color": "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)"
+ },
+ {
+  "name": "梵高",
+  "meta": "近代 · 绘画",
+  "emoji": "🌻",
+  "chips": [
+   "情绪浓烈",
+   "不管别人怎么看"
+  ],
+  "desc": "你的感受力太强，强到常常承受不住。你看到的世界比别人鲜艳，也比别人疼。你不太会经营自己，但你把一切都放进了作品里。",
+  "tip": "你的敏感需要被照顾，这不是软弱。",
+  "p": {
+   "cr": 5,
+   "ex": 3,
+   "gr": 3
+  },
+  "color": "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)"
+ },
+ {
+  "name": "南丁格尔",
+  "meta": "近代 · 护理",
+  "emoji": "🕊️",
+  "chips": [
+   "在一线",
+   "把人当人"
+  ],
+  "desc": "你不是那种在远处指挥的人，你要亲眼看、亲手做。你把「照顾」当成一门需要统计和流程的专业，而不是一句好听话。",
+  "tip": "你照顾了太多人，也该有人替你值一次班。",
+  "p": {
+   "em": 5,
+   "ec": 4,
+   "rg": 4
+  },
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)"
+ },
+ {
+  "name": "图灵",
+  "meta": "现代 · 计算机科学",
+  "emoji": "🧮",
+  "chips": [
+   "把想法形式化",
+   "想得比时代早"
+  ],
+  "desc": "你习惯把一个模糊的问题，拆成可以被机械执行的步骤。你的想法常常超前太多，以至于当时的人听不懂，后来的人绕不过。",
+  "tip": "你不擅长解释自己，这让你吃过不少亏。",
+  "p": {
+   "rg": 5,
+   "sk": 4,
+   "cr": 3
+  },
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#6366f1 100%)"
+ },
+ {
+  "name": "洛克菲勒",
+  "meta": "近代 · 商业",
+  "emoji": "🏦",
+  "chips": [
+   "算成本",
+   "整合资源"
+  ],
+  "desc": "你看事情先看账。别人看热闹，你算的是成本、效率和谁会被淘汰。你不喜欢冒险，你喜欢把不确定的事变成确定的生意。",
+  "tip": "你把账算得太清，人情就容易变薄。",
+  "p": {
+   "st": 5,
+   "ec": 4
+  },
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)"
+ },
+ {
+  "name": "乔布斯",
+  "meta": "现代 · 产品",
+  "emoji": "📱",
+  "chips": [
+   "要极致",
+   "会讲"
+  ],
+  "desc": "你对「差不多」没有耐心。你要的东西必须好看、好用、还能被讲成一个故事。你不太在意别人舒不舒服，你在意东西对不对。",
+  "tip": "你的标准成就了产品，也消耗了身边人。",
+  "p": {
+   "cr": 4,
+   "ec": 4,
+   "ex": 4
+  },
+  "color": "linear-gradient(160deg,#5eead4 0%,#0d9488 100%)"
+ },
+ {
+  "name": "特蕾莎修女",
+  "meta": "现代 · 公益",
+  "emoji": "🤲",
+  "chips": [
+   "先去做",
+   "不问值不值"
+  ],
+  "desc": "你不太讨论「这件事有没有意义」，你直接去做。你相信具体的一个人比抽象的一万个人更重要。你的行动力来自一种很朴素的信念。",
+  "tip": "你给了很多人温暖，也要记得给自己留一点。",
+  "p": {
+   "em": 5,
+   "gr": 4
+  },
+  "color": "linear-gradient(160deg,#e2e8f0 0%,#64748b 100%)"
+ }
+];
+const QUESTIONS = [
+ {
+  "q": "接到一个从没做过的大任务，你第一反应是？",
+  "opts": [
+   {
+    "text": "拆成步骤，排出优先级",
+    "s": {
+     "rg": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "先找人组队，把分工定清楚",
+    "s": {
+     "ld": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "想想有没有更聪明的做法",
+    "s": {
+     "cr": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "先干起来，边做边改",
+    "s": {
+     "ec": 2,
+     "rk": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "团队里意见吵起来了，你？",
+  "opts": [
+   {
+    "text": "拍板定方向，先往前走",
+    "s": {
+     "ld": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "先把情绪接住，再谈事",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "把利弊和代价算清楚",
+    "s": {
+     "st": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "抛一个新方案把争论绕过去",
+    "s": {
+     "cr": 2,
+     "st": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你最享受哪一种时刻？",
+  "opts": [
+   {
+    "text": "想通一个卡了很久的问题",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "作品被人看见并且喜欢",
+    "s": {
+     "ex": 2,
+     "cr": 1
+    }
+   },
+   {
+    "text": "一件难事按时交付出去",
+    "s": {
+     "ec": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "带着一群人拿下一个目标",
+    "s": {
+     "ld": 2,
+     "ex": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你的桌面通常是什么样？",
+  "opts": [
+   {
+    "text": "分类清楚，文件命名规范",
+    "s": {
+     "rg": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "堆满草图和半成品",
+    "s": {
+     "cr": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "只有正在做的那一件",
+    "s": {
+     "ec": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "书和资料摊得到处都是",
+    "s": {
+     "sk": 2,
+     "cr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "别人夸你，你最想听到哪一句？",
+  "opts": [
+   {
+    "text": "你想得真深",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "你说得真清楚",
+    "s": {
+     "ex": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "你真靠得住",
+    "s": {
+     "gr": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "你真有意思",
+    "s": {
+     "cr": 2,
+     "ex": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "一件长期看不到回报的事，你会？",
+  "opts": [
+   {
+    "text": "定个期限，到点再评估",
+    "s": {
+     "rg": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "认定了就一直做下去",
+    "s": {
+     "gr": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "换条路试试",
+    "s": {
+     "rk": 2,
+     "cr": 1
+    }
+   },
+   {
+    "text": "先做点能马上看到效果的",
+    "s": {
+     "ec": 2,
+     "rg": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你学新东西的方式是？",
+  "opts": [
+   {
+    "text": "找一本书，从头读到尾",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "直接上手做，错了再查",
+    "s": {
+     "ec": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "找人问，边聊边学",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "自己拆解出背后的规律",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "只有三天假，你想去哪？",
+  "opts": [
+   {
+    "text": "没去过的地方，路线都不定",
+    "s": {
+     "rk": 2,
+     "cr": 1
+    }
+   },
+   {
+    "text": "博物馆和古迹",
+    "s": {
+     "sk": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "有好吃好聊的城市",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "安静的地方，一个人待着",
+    "s": {
+     "sk": 2,
+     "em": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你做决定主要靠？",
+  "opts": [
+   {
+    "text": "数据、成本、可行性",
+    "s": {
+     "st": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "一瞬间的直觉",
+    "s": {
+     "cr": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "对人有把握",
+    "s": {
+     "em": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "想清楚十年后的后果",
+    "s": {
+     "st": 2,
+     "gr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你最不能忍的是？",
+  "opts": [
+   {
+    "text": "做事毫无章法",
+    "s": {
+     "rg": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "说话不算数",
+    "s": {
+     "gr": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "对别人的处境毫无感觉",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "平庸、无聊、没想法",
+    "s": {
+     "cr": 2,
+     "ex": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你做出的成果更像？",
+  "opts": [
+   {
+    "text": "一件反复打磨的东西",
+    "s": {
+     "gr": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "一套能复用的方法",
+    "s": {
+     "rg": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "一个让人眼前一亮的点子",
+    "s": {
+     "cr": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "一群被你带起来的人",
+    "s": {
+     "ld": 2,
+     "em": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "遇到明显的不公平，你？",
+  "opts": [
+   {
+    "text": "当场说出来",
+    "s": {
+     "ex": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "想办法从规则上改",
+    "s": {
+     "st": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "先护住身边的人",
+    "s": {
+     "em": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "记下来，用结果说话",
+    "s": {
+     "gr": 2,
+     "st": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你更愿意相信？",
+  "opts": [
+   {
+    "text": "日复一日的积累",
+    "s": {
+     "gr": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "灵光一现",
+    "s": {
+     "cr": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "一套可验证的方法",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "敢赌一次的勇气",
+    "s": {
+     "rk": 2,
+     "ld": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "重要演讲的前一晚，你在？",
+  "opts": [
+   {
+    "text": "逐字改稿，卡每一个停顿",
+    "s": {
+     "rg": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "想一个能打动人的开场",
+    "s": {
+     "ex": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "早就准备好了，睡得挺香",
+    "s": {
+     "ec": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "反复想台下坐的是谁",
+    "s": {
+     "em": 2,
+     "st": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "团队里你最自然的位置是？",
+  "opts": [
+   {
+    "text": "定方向的那个",
+    "s": {
+     "ld": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "出主意的那个",
+    "s": {
+     "cr": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "把事落地的那个",
+    "s": {
+     "ec": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "把关质量的那个",
+    "s": {
+     "rg": 2,
+     "gr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你的收藏夹里最多的是？",
+  "opts": [
+   {
+    "text": "资料、论文、长文",
+    "s": {
+     "sk": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "图片和灵感碎片",
+    "s": {
+     "cr": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "工具和模板",
+    "s": {
+     "ec": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "金句和故事",
+    "s": {
+     "ex": 2,
+     "em": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "搞砸了一次，你？",
+  "opts": [
+   {
+    "text": "复盘，把原因一条条找出来",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "难受一阵，然后接着做",
+    "s": {
+     "gr": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "干脆换个方向",
+    "s": {
+     "rk": 2,
+     "cr": 1
+    }
+   },
+   {
+    "text": "找人聊聊，把情绪倒出去",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你觉得最浪漫的事是？",
+  "opts": [
+   {
+    "text": "一生只做一件事",
+    "s": {
+     "gr": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "看见从未有人看见的东西",
+    "s": {
+     "sk": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "创造出一个原本不存在的东西",
+    "s": {
+     "cr": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "让很多人因为你好过一点",
+    "s": {
+     "em": 2,
+     "ec": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "情绪上来的时候，你？",
+  "opts": [
+   {
+    "text": "写下来或者直接说出来",
+    "s": {
+     "ex": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "埋头干活，用忙碌盖过去",
+    "s": {
+     "ec": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "找人聊，说清楚就好了",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "自己待着，慢慢想明白",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "如果只能留一样东西给世界，你留？",
+  "opts": [
+   {
+    "text": "一套能运转的制度",
+    "s": {
+     "st": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "一种可复用的方法",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "一群被你教出来的人",
+    "s": {
+     "em": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "一个被人反复讲的故事",
+    "s": {
+     "ex": 2,
+     "cr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "别人做事太慢，你？",
+  "opts": [
+   {
+    "text": "干脆自己接过来做",
+    "s": {
+     "ec": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "教他方法，让他自己会",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "定个节点，到点再看",
+    "s": {
+     "st": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "觉得他有他的节奏",
+    "s": {
+     "gr": 2,
+     "em": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你最擅长的是？",
+  "opts": [
+   {
+    "text": "一眼看出问题出在哪",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "把复杂的事讲明白",
+    "s": {
+     "ex": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "让一群人愿意跟着干",
+    "s": {
+     "ld": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "想出别人想不到的路",
+    "s": {
+     "cr": 2,
+     "sk": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "压力最大的时候，你？",
+  "opts": [
+   {
+    "text": "列清单，一件一件做",
+    "s": {
+     "rg": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "找人一起扛",
+    "s": {
+     "ld": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "熬夜也要做完",
+    "s": {
+     "gr": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "出去走走，换个脑子",
+    "s": {
+     "rk": 2,
+     "cr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你更愿意把时间花在？",
+  "opts": [
+   {
+    "text": "钻研一个难题",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "打磨一个细节",
+    "s": {
+     "rg": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "认识更多的人",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "尝试没做过的事",
+    "s": {
+     "rk": 2,
+     "cr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你的表达风格是？",
+  "opts": [
+   {
+    "text": "准确、有条理",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "有画面、有情绪",
+    "s": {
+     "ex": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "简单直接",
+    "s": {
+     "ec": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "喜欢打比方、讲隐喻",
+    "s": {
+     "cr": 2,
+     "ex": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你最怕的是？",
+  "opts": [
+   {
+    "text": "一辈子平庸",
+    "s": {
+     "cr": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "做的事没有意义",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "辜负信任自己的人",
+    "s": {
+     "em": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "半途而废",
+    "s": {
+     "gr": 2,
+     "rg": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你怎么看规则？",
+  "opts": [
+   {
+    "text": "规则是效率的来源",
+    "s": {
+     "rg": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "规则就是用来被改进的",
+    "s": {
+     "st": 2,
+     "cr": 1
+    }
+   },
+   {
+    "text": "规则挡不住真正想做事的人",
+    "s": {
+     "rk": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "规则背后是人，要留余地",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你更容易被什么打动？",
+  "opts": [
+   {
+    "text": "一个漂亮的结构",
+    "s": {
+     "rg": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "一句极其精准的话",
+    "s": {
+     "ex": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "一个人长年的坚持",
+    "s": {
+     "gr": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "一个疯狂的构想",
+    "s": {
+     "cr": 2,
+     "rk": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "别人通常说你？",
+  "opts": [
+   {
+    "text": "太较真",
+    "s": {
+     "rg": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "太好说话",
+    "s": {
+     "em": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "太固执",
+    "s": {
+     "gr": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "太敢了",
+    "s": {
+     "rk": 2,
+     "cr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "开始做一件事，你的第一步是？",
+  "opts": [
+   {
+    "text": "查资料，先把底摸清",
+    "s": {
+     "sk": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "画草图，先看见它",
+    "s": {
+     "cr": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "找人聊，先听听意见",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "定计划，排时间和资源",
+    "s": {
+     "st": 2,
+     "rg": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你更欣赏哪种人？",
+  "opts": [
+   {
+    "text": "能把复杂讲简单的人",
+    "s": {
+     "ex": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "能扛住压力的人",
+    "s": {
+     "gr": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "能想到别人想不到的人",
+    "s": {
+     "cr": 2,
+     "sk": 1
+    }
+   },
+   {
+    "text": "能把事真正做成的人",
+    "s": {
+     "ec": 2,
+     "st": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "空出来的一整天，你会？",
+  "opts": [
+   {
+    "text": "读书、看纪录片",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   },
+   {
+    "text": "做点手工、画画、写东西",
+    "s": {
+     "cr": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "约人吃饭聊天",
+    "s": {
+     "em": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "补觉，然后收拾房间",
+    "s": {
+     "ec": 2,
+     "rg": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你怎么定义成功？",
+  "opts": [
+   {
+    "text": "做成了自己想做的那件事",
+    "s": {
+     "gr": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "被很多人记住",
+    "s": {
+     "ex": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "让身边的人过得好一点",
+    "s": {
+     "em": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "想明白了一些事",
+    "s": {
+     "sk": 2,
+     "gr": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "一个权威说错了，你？",
+  "opts": [
+   {
+    "text": "当场指出来",
+    "s": {
+     "ex": 2,
+     "rk": 1
+    }
+   },
+   {
+    "text": "先找证据，再找机会讲",
+    "s": {
+     "rg": 2,
+     "st": 1
+    }
+   },
+   {
+    "text": "换个方式绕过去，把事做成",
+    "s": {
+     "st": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "记下来，以后用结果说话",
+    "s": {
+     "gr": 2,
+     "rg": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "如果只能选一个，你更想拥有？",
+  "opts": [
+   {
+    "text": "看透本质的能力",
+    "s": {
+     "sk": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "掌控全局的能力",
+    "s": {
+     "st": 2,
+     "ld": 1
+    }
+   },
+   {
+    "text": "打动人心的能力",
+    "s": {
+     "ex": 2,
+     "em": 1
+    }
+   },
+   {
+    "text": "无中生有的能力",
+    "s": {
+     "cr": 2,
+     "sk": 1
+    }
+   }
+  ]
+ },
+ {
+  "q": "你希望自己的墓志铭是？",
+  "opts": [
+   {
+    "text": "他把一件事做到了底",
+    "s": {
+     "gr": 2,
+     "rg": 1
+    }
+   },
+   {
+    "text": "他让很多人看见了可能",
+    "s": {
+     "ld": 2,
+     "ex": 1
+    }
+   },
+   {
+    "text": "他从不亏待身边的人",
+    "s": {
+     "em": 2,
+     "ec": 1
+    }
+   },
+   {
+    "text": "他想得比我们远",
+    "s": {
+     "sk": 2,
+     "st": 1
+    }
+   }
+  ]
+ }
+];
+
+let scores = {};
+let idx = 0;
+
+function zero() {
+  const m = {};
+  DIMS.forEach(d => { m[d] = 0; });
+  return m;
+}
+
+const MAXS = (function () {
+  const m = zero();
+  QUESTIONS.forEach(item => item.opts.forEach(o => {
+    for (const k in o.s) { m[k] += o.s[k]; }
+  }));
+  return m;
+})();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = zero();
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(o) {
+  for (const k in o.s) { scores[k] += o.s[k]; }
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function cos(profile, u) {
+  // 皮尔逊相关系数：去掉"画像平坦度"带来的偏差，只比性格形状
+  const a = DIMS.map(function (d) { return u[d] || 0; });
+  const b = DIMS.map(function (d) { return profile[d] || 0; });
+  const ma = a.reduce(function (x, y) { return x + y; }, 0) / a.length;
+  const mb = b.reduce(function (x, y) { return x + y; }, 0) / b.length;
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i] - ma;
+    const y = b[i] - mb;
+    dot += x * y;
+    na += x * x;
+    nb += y * y;
+  }
+  if (!na || !nb) { return 0; }
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+
+function ranked() {
+  const u = {};
+  DIMS.forEach(d => { u[d] = MAXS[d] ? scores[d] / MAXS[d] : 0; });
+  return TYPES.map(t => ({ t: t, s: cos(t.p, u) })).sort((a, b) => b.s - a.s);
+}
+
+function renderResult() {
+  const list = ranked();
+  const r = list[0];
+  const tone = r.t;
+  const card = document.getElementById("result-card");
+  card.style.background = tone.color;
+  document.getElementById("r-emoji").textContent = tone.emoji;
+  document.getElementById("r-title").textContent = tone.name;
+  document.getElementById("r-meta").textContent = tone.meta;
+  document.getElementById("r-match").textContent = "人格匹配度 " + Math.round(Math.max(58, Math.min(97, 64 + r.s * 33))) + "%";
+  document.getElementById("r-desc").textContent = tone.desc;
+  document.getElementById("r-tip").textContent = tone.tip;
+  document.getElementById("r-also").textContent = "另外两位也很像你：" + list[1].t.name + "、" + list[2].t.name;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  tone.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const name = document.getElementById("r-title").textContent;
+  const emoji = document.getElementById("r-emoji").textContent;
+  const text = "我在历史人格档案馆被鉴定为【" + name + "】" + emoji + " 你也来测测你是哪位 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测测你是哪位历史人物", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里召唤同款"))
+      .catch(() => toast("复制失败，请直接转发本页链接"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
