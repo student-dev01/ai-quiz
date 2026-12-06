@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你是哪种牛马打工人</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d;
+    color: #eef2ff;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(14,165,233,.20), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(56,189,248,.16), transparent 60%),
+      #0b0f1d;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tape {
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9, #38bdf8);
+    margin-bottom: 26px;
+    box-shadow: 0 0 16px rgba(14,165,233,.20);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #38bdf8;
+    border: 1px solid rgba(56,189,248,.16);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #38bdf8; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point {
+    font-size: 13px;
+    color: #c7cdf0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .point b { color: #38bdf8; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0f1d;
+    background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+    box-shadow: 0 6px 22px rgba(14,165,233,.20);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #c7cdf0;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #0ea5e9); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #38bdf8; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #151a30;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e9ff;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #38bdf8; background: #1b2242; }
+
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #10121c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size: 56px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 30px; font-weight: 900; letter-spacing: 1px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.13);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7390; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(10,12,24,.9);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">职场牛马图鉴 · 出品</p>
+    <h1>测测你是哪种<br><span class="hl">牛马打工人</span></h1>
+    <p class="sub">同一间办公室，不同的打工命运</p>
+    <div class="points">
+      <p class="point">✅ <b>工位存在感</b>｜有没有人记得你叫什么</p>
+      <p class="point">✅ <b>表演功力</b>｜忙是真的忙还是看着忙</p>
+      <p class="point">✅ <b>生存策略</b>｜你靠什么在公司活下去</p>
+      <p class="point">✅ <b>牛马鉴定</b>｜你的打工品种叫什么</p>
+    </div>
+    <p class="robot">🐴</p>
+    <p class="disclaim">趣味测试仅供娱乐，明天还得上班</p>
+    <button class="btn-main" type="button" onclick="start()">点击测试 →</button>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">🙂</p>
+      <p class="tag-line">牛马打工人鉴定结果</p>
+      <p class="title" id="r-title"></p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()">转发到工作群（不怕的话）</button>
+    <button class="btn-sub" type="button" onclick="restart()">再测一遍</button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+const TYPES = {
+ "yx": {
+  "emoji": "👻",
+  "title": "工位隐形人型",
+  "color": "linear-gradient(160deg,#e2e8f0 0%,#64748b 100%)",
+  "chips": [
+   "存在感为零",
+   "工资照拿"
+  ],
+  "desc": "你在公司待了两年，隔壁部门还以为你是新来的。开会不点你名，团建不叫你，年终奖居然还有你。这不是失败，这是一种境界。",
+  "tip": "温馨提示：隐形的好处是自由，坏处是裁员时容易被想起来。"
+ },
+ "jb": {
+  "emoji": "🎬",
+  "title": "加班表演家型",
+  "color": "linear-gradient(160deg,#fca5a5 0%,#dc2626 100%)",
+  "chips": [
+   "灯亮着",
+   "活没动"
+  ],
+  "desc": "你是全公司最晚走的人，但你的产出和别人六点下班一样。你加班的意义不在于干活，而在于让所有人看见你在。",
+  "tip": "温馨提示：表演总有散场的一天，不如把戏份换成作品。"
+ },
+ "my": {
+  "emoji": "🐟",
+  "title": "摸鱼冠军型",
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0369a1 100%)",
+  "chips": [
+   "带薪发呆",
+   "装忙专家"
+  ],
+  "desc": "你对「什么时候领导会路过」有雷达级的判断。屏幕切得比谁都快，工位永远摆着摊开的文件。一天八小时，真正在干的三小时。",
+  "tip": "温馨提示：摸鱼一时爽，技能不涨慌。"
+ },
+ "pj": {
+  "emoji": "📊",
+  "title": "PPT 战神型",
+  "color": "linear-gradient(160deg,#fda4af 0%,#be123c 100%)",
+  "chips": [
+   "排版封神",
+   "内容一般"
+  ],
+  "desc": "你做的 PPT 能让领导当场鼓掌，虽然内容是自己昨晚十二点拼的。你深谙一个道理：说得漂亮，比做得漂亮更容易被看见。",
+  "tip": "温馨提示：包装是能力，但底下得有真东西托着。"
+ },
+ "wd": {
+  "emoji": "🧊",
+  "title": "情绪稳定怪型",
+  "color": "linear-gradient(160deg,#a5f3fc 0%,#0e7490 100%)",
+  "chips": [
+   "内心海啸",
+   "表情平静"
+  ],
+  "desc": "被骂、被改需求、被临时通知，你的脸上永远是「好的收到」。同事以为你心态好，只有你自己知道，你只是把崩溃调成了静音。",
+  "tip": "温馨提示：情绪可以稳，但别一直憋着。"
+ },
+ "xf": {
+  "emoji": "🕶️",
+  "title": "老板心腹型",
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#6d28d9 100%)",
+  "chips": [
+   "一个眼神就懂",
+   "信息中枢"
+  ],
+  "desc": "领导一个眼神你就知道该干什么，公司里谁要走、哪个项目要黄，你永远第一个知道。你不是拍马屁，你是真的会做事。",
+  "tip": "温馨提示：靠得越近，越容易被当成自己人，也越容易被牺牲。"
+ },
+ "yc": {
+  "emoji": "🥘",
+  "title": "圆场艺术家型",
+  "color": "linear-gradient(160deg,#fdba74 0%,#c2410c 100%)",
+  "chips": [
+   "谁的锅都能接",
+   "气氛组"
+  ],
+  "desc": "会上有人吵起来，你是那个递台阶的；出了岔子，你是那个说「我来协调」的。你把所有尴尬都消化了，代价是自己越来越累。",
+  "tip": "温馨提示：不是所有场都需要你来圆。"
+ },
+ "lz": {
+  "emoji": "🚪",
+  "title": "离职幻想家型",
+  "color": "linear-gradient(160deg,#ddd6fe 0%,#7c3aed 100%)",
+  "chips": [
+   "每天刷招聘",
+   "收藏了没投"
+  ],
+  "desc": "你手机里有三个招聘 App，收藏夹存了四十个岗位，简历改到第八版。你每天都在想辞职，但每天都在准时打卡。",
+  "tip": "温馨提示：想走就投一份，投了才知道外面什么价。"
+ },
+ "hh": {
+  "emoji": "🍵",
+  "title": "职场老好人型",
+  "color": "linear-gradient(160deg,#bbf7d0 0%,#15803d 100%)",
+  "chips": [
+   "什么活都接",
+   "什么功都没有"
+  ],
+  "desc": "别人一句「帮个忙」，你就接了。你的活越干越多，名字却很少出现在汇报里。你不是没能力，你是太好说话。",
+  "tip": "温馨提示：学会说一次「这个我做不了」，天不会塌。"
+ },
+ "gd": {
+  "emoji": "🏆",
+  "title": "干活天花板型",
+  "color": "linear-gradient(160deg,#fde68a 0%,#b45309 100%)",
+  "chips": [
+   "活最多",
+   "话最少"
+  ],
+  "desc": "部门最难的那块永远是你在扛。你不善表达，也不爱邀功，但所有人心里都清楚：这事离了你真的转不了。",
+  "tip": "温馨提示：会干也要会说，不然功劳容易被别人领走。"
+ }
+};
+
+const QUESTIONS = [
+ {
+  "q": "周五下午六点，领导说有个急事，你？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "默默接了，反正也没人注意我在不在"
+   },
+   {
+    "t": "jb",
+    "text": "立刻回复「好的我在」，然后开始演"
+   },
+   {
+    "t": "my",
+    "text": "先看这事要做多久，能不能拖到周一"
+   },
+   {
+    "t": "pj",
+    "text": "先做一版漂亮的汇报，活慢慢来"
+   }
+  ]
+ },
+ {
+  "q": "部门开会点名让你发言，你？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "心跳加速，但脸上很平静"
+   },
+   {
+    "t": "xf",
+    "text": "顺着领导的意思补两句，句句到位"
+   },
+   {
+    "t": "yc",
+    "text": "先把前面人的话接住，再讲自己的"
+   },
+   {
+    "t": "lz",
+    "text": "一边说一边想：这是我最后一次开会"
+   }
+  ]
+ },
+ {
+  "q": "年终评优，你？",
+  "opts": [
+   {
+    "t": "hh",
+    "text": "活我干了不少，名额应该没我"
+   },
+   {
+    "t": "gd",
+    "text": "无所谓，反正活还是我干"
+   },
+   {
+    "t": "yx",
+    "text": "居然有我？我都快忘了自己在这"
+   },
+   {
+    "t": "jb",
+    "text": "我加班最多，应该有我"
+   }
+  ]
+ },
+ {
+  "q": "同事在群里 @你 问进度，你？",
+  "opts": [
+   {
+    "t": "my",
+    "text": "先回「在推进」，实际还没开始"
+   },
+   {
+    "t": "pj",
+    "text": "甩一页进度图，看着很专业"
+   },
+   {
+    "t": "wd",
+    "text": "回「今天下班前给你」，然后真的给"
+   },
+   {
+    "t": "xf",
+    "text": "先私下问一句：领导那边怎么说的"
+   }
+  ]
+ },
+ {
+  "q": "新来的实习生来请教你，你？",
+  "opts": [
+   {
+    "t": "yc",
+    "text": "放下手上的活，讲了半小时"
+   },
+   {
+    "t": "lz",
+    "text": "边讲边想：你还年轻，快跑"
+   },
+   {
+    "t": "hh",
+    "text": "把自己踩过的坑全讲了一遍"
+   },
+   {
+    "t": "gd",
+    "text": "直接给他一份能用的模板"
+   }
+  ]
+ },
+ {
+  "q": "领导在群里发了个通知，你？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "默默看完，不说话"
+   },
+   {
+    "t": "jb",
+    "text": "第一个回「收到，马上落实」"
+   },
+   {
+    "t": "my",
+    "text": "已读，等他再问一遍再回"
+   },
+   {
+    "t": "pj",
+    "text": "回完之后顺手做了个执行方案"
+   }
+  ]
+ },
+ {
+  "q": "你发现流程里有个大问题，你？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "先自己想办法补上，不声张"
+   },
+   {
+    "t": "xf",
+    "text": "私下跟领导说，让他来定"
+   },
+   {
+    "t": "yc",
+    "text": "在会上用「我们是不是可以」的方式提"
+   },
+   {
+    "t": "lz",
+    "text": "算了，反正我也快走了"
+   }
+  ]
+ },
+ {
+  "q": "加班到九点，同事说一起吃饭，你？",
+  "opts": [
+   {
+    "t": "hh",
+    "text": "去，顺便听他们吐槽"
+   },
+   {
+    "t": "gd",
+    "text": "不去，家里还有活要收尾"
+   },
+   {
+    "t": "yx",
+    "text": "他们已经走了，没人叫我"
+   },
+   {
+    "t": "jb",
+    "text": "去，正好拍张照发个朋友圈"
+   }
+  ]
+ },
+ {
+  "q": "要交周报了，你？",
+  "opts": [
+   {
+    "t": "my",
+    "text": "把上周的改个日期"
+   },
+   {
+    "t": "pj",
+    "text": "做成图表，看着特别有产出"
+   },
+   {
+    "t": "wd",
+    "text": "老老实实写，写得很干"
+   },
+   {
+    "t": "xf",
+    "text": "先看领导最近关心什么，往上靠"
+   }
+  ]
+ },
+ {
+  "q": "老板临时改需求，你？",
+  "opts": [
+   {
+    "t": "yc",
+    "text": "先应下来，再想办法把时间谈回来"
+   },
+   {
+    "t": "lz",
+    "text": "心里骂了一句，手上开始改"
+   },
+   {
+    "t": "hh",
+    "text": "好的，那我今晚加个班"
+   },
+   {
+    "t": "gd",
+    "text": "问清楚要什么，然后一次做对"
+   }
+  ]
+ },
+ {
+  "q": "公司通知周末团建，你？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "去，反正也没人找我说话"
+   },
+   {
+    "t": "jb",
+    "text": "去，这是个表现的好机会"
+   },
+   {
+    "t": "my",
+    "text": "想办法请个假"
+   },
+   {
+    "t": "pj",
+    "text": "去，顺便把活动照片做成推文"
+   }
+  ]
+ },
+ {
+  "q": "会上有人抢了你的功劳，你？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "脸上没什么，回去自己消化"
+   },
+   {
+    "t": "xf",
+    "text": "会后找领导把过程说清楚"
+   },
+   {
+    "t": "yc",
+    "text": "笑着说「是我们一起做的」"
+   },
+   {
+    "t": "lz",
+    "text": "记下来，当成离职的又一个理由"
+   }
+  ]
+ },
+ {
+  "q": "你被安排了三个人份的活，你？",
+  "opts": [
+   {
+    "t": "hh",
+    "text": "接了，然后熬夜干完"
+   },
+   {
+    "t": "gd",
+    "text": "接了，但会问清楚优先级"
+   },
+   {
+    "t": "yx",
+    "text": "接了，做得不快不慢"
+   },
+   {
+    "t": "jb",
+    "text": "接了，然后让所有人都知道我在加班"
+   }
+  ]
+ },
+ {
+  "q": "早会迟到两分钟，你？",
+  "opts": [
+   {
+    "t": "my",
+    "text": "悄悄从后门进，坐下就装忙"
+   },
+   {
+    "t": "pj",
+    "text": "说在改一个紧急文件"
+   },
+   {
+    "t": "wd",
+    "text": "道歉，然后坐下"
+   },
+   {
+    "t": "xf",
+    "text": "提前跟领导打过招呼了"
+   }
+  ]
+ },
+ {
+  "q": "同事拉你吐槽公司，你？",
+  "opts": [
+   {
+    "t": "yc",
+    "text": "听着，偶尔接一句，不站队"
+   },
+   {
+    "t": "lz",
+    "text": "聊得最起劲，聊完继续上班"
+   },
+   {
+    "t": "hh",
+    "text": "跟着叹气，然后回去继续干活"
+   },
+   {
+    "t": "gd",
+    "text": "听两句就走，活还没干完"
+   }
+  ]
+ },
+ {
+  "q": "涨薪谈话，你？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "没被叫到，也没去问"
+   },
+   {
+    "t": "jb",
+    "text": "把这半年的加班时长都摆出来了"
+   },
+   {
+    "t": "my",
+    "text": "说了一堆贡献，其实心里没底"
+   },
+   {
+    "t": "pj",
+    "text": "准备了一份特别好看的述职材料"
+   }
+  ]
+ },
+ {
+  "q": "领导问「最近忙不忙」，你？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "说还行，其实已经快撑不住了"
+   },
+   {
+    "t": "xf",
+    "text": "说刚好，有什么事您说"
+   },
+   {
+    "t": "yc",
+    "text": "说忙但能挤出时间"
+   },
+   {
+    "t": "lz",
+    "text": "说忙，心里想说的是我想走"
+   }
+  ]
+ },
+ {
+  "q": "有份文件今天必须交，你？",
+  "opts": [
+   {
+    "t": "hh",
+    "text": "放下手里所有事，先交这个"
+   },
+   {
+    "t": "gd",
+    "text": "早就做完了，直接发过去"
+   },
+   {
+    "t": "yx",
+    "text": "默默做完，没人知道是我做的"
+   },
+   {
+    "t": "jb",
+    "text": "做到十点，然后发群里说刚弄完"
+   }
+  ]
+ },
+ {
+  "q": "你在工位上的一天，通常是？",
+  "opts": [
+   {
+    "t": "my",
+    "text": "三个窗口轮着切，永远在「忙」"
+   },
+   {
+    "t": "pj",
+    "text": "大部分时间在调格式"
+   },
+   {
+    "t": "wd",
+    "text": "一直在处理别人扔过来的事"
+   },
+   {
+    "t": "xf",
+    "text": "一半时间在沟通，一半在干活"
+   }
+  ]
+ },
+ {
+  "q": "部门要裁一个人，你？",
+  "opts": [
+   {
+    "t": "yc",
+    "text": "开始帮大家打听消息"
+   },
+   {
+    "t": "lz",
+    "text": "希望是我，还能拿赔偿"
+   },
+   {
+    "t": "hh",
+    "text": "更努力地干活，怕被看见闲"
+   },
+   {
+    "t": "gd",
+    "text": "不担心，但也说不好"
+   }
+  ]
+ },
+ {
+  "q": "客户投诉了，你？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "接下来处理，处理完也不说"
+   },
+   {
+    "t": "jb",
+    "text": "第一时间在群里汇报自己在处理"
+   },
+   {
+    "t": "my",
+    "text": "先看看是不是别人的锅"
+   },
+   {
+    "t": "pj",
+    "text": "先做一份客诉分析报告"
+   }
+  ]
+ },
+ {
+  "q": "领导发了一句「辛苦了」，你？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "回「应该的」，然后继续干"
+   },
+   {
+    "t": "xf",
+    "text": "回一句得体的，顺便汇报进度"
+   },
+   {
+    "t": "yc",
+    "text": "回「不辛苦，大家都辛苦」"
+   },
+   {
+    "t": "lz",
+    "text": "看着这三个字，突然很想哭"
+   }
+  ]
+ },
+ {
+  "q": "同事请你帮忙改个表格，你？",
+  "opts": [
+   {
+    "t": "hh",
+    "text": "放下自己的活先帮他"
+   },
+   {
+    "t": "gd",
+    "text": "十分钟改完，顺手教了他方法"
+   },
+   {
+    "t": "yx",
+    "text": "改了，他可能都不记得是谁改的"
+   },
+   {
+    "t": "jb",
+    "text": "改了，并在群里说了一句"
+   }
+  ]
+ },
+ {
+  "q": "你打开电脑的第一件事是？",
+  "opts": [
+   {
+    "t": "my",
+    "text": "先看看今天有几个会要混"
+   },
+   {
+    "t": "pj",
+    "text": "打开昨天没做完的那份材料"
+   },
+   {
+    "t": "wd",
+    "text": "看消息，一条条回"
+   },
+   {
+    "t": "xf",
+    "text": "看领导昨晚有没有发什么"
+   }
+  ]
+ },
+ {
+  "q": "公司要搬到更远的地方，你？",
+  "opts": [
+   {
+    "t": "yc",
+    "text": "先帮大家算通勤时间"
+   },
+   {
+    "t": "lz",
+    "text": "这理由够我提离职了"
+   },
+   {
+    "t": "hh",
+    "text": "搬就搬吧，反正我也没什么选择"
+   },
+   {
+    "t": "gd",
+    "text": "算了一下，还是留下"
+   }
+  ]
+ },
+ {
+  "q": "年底述职，你？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "准备了，但讲得很平"
+   },
+   {
+    "t": "jb",
+    "text": "把自己加班的每一天都讲了"
+   },
+   {
+    "t": "my",
+    "text": "把别人的成果说成「我们团队的」"
+   },
+   {
+    "t": "pj",
+    "text": "PPT 做得全场最好，内容也还行"
+   }
+  ]
+ },
+ {
+  "q": "领导在会上批评了整个部门，你？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "低头记笔记，脸上没有表情"
+   },
+   {
+    "t": "xf",
+    "text": "会后主动去找领导，问怎么改"
+   },
+   {
+    "t": "yc",
+    "text": "先承认，再把气氛拉回来"
+   },
+   {
+    "t": "lz",
+    "text": "心想：这不正好给我个理由"
+   }
+  ]
+ },
+ {
+  "q": "你有个特别好的想法，你？",
+  "opts": [
+   {
+    "t": "hh",
+    "text": "在会上说了，然后被别人拿去汇报"
+   },
+   {
+    "t": "gd",
+    "text": "直接做出来，用结果说话"
+   },
+   {
+    "t": "yx",
+    "text": "想想就算了，说了也没人在意"
+   },
+   {
+    "t": "jb",
+    "text": "先跟领导单独说，占个先机"
+   }
+  ]
+ },
+ {
+  "q": "下午三点，你困得不行，你？",
+  "opts": [
+   {
+    "t": "my",
+    "text": "去接杯水，顺便在楼下站十分钟"
+   },
+   {
+    "t": "pj",
+    "text": "打开一份不重要的文件，看着像在看"
+   },
+   {
+    "t": "wd",
+    "text": "洗把脸，继续干"
+   },
+   {
+    "t": "xf",
+    "text": "起来走动一下，顺便去领导那屋转一圈"
+   }
+  ]
+ },
+ {
+  "q": "前同事问你要不要内推，你？",
+  "opts": [
+   {
+    "t": "yc",
+    "text": "先帮他看看，也顺便问问那边情况"
+   },
+   {
+    "t": "lz",
+    "text": "要，简历我早就准备好了"
+   },
+   {
+    "t": "hh",
+    "text": "说我现在走不开，其实是不敢"
+   },
+   {
+    "t": "gd",
+    "text": "问清楚岗位，认真考虑"
+   }
+  ]
+ },
+ {
+  "q": "你的工位，通常是？",
+  "opts": [
+   {
+    "t": "yx",
+    "text": "很干净，干净到像没人坐"
+   },
+   {
+    "t": "jb",
+    "text": "堆满了文件，看起来特别忙"
+   },
+   {
+    "t": "my",
+    "text": "各种小玩意，生活气息很浓"
+   },
+   {
+    "t": "pj",
+    "text": "两个屏幕，一个干活一个摆样子"
+   }
+  ]
+ },
+ {
+  "q": "你理想的工作是？",
+  "opts": [
+   {
+    "t": "wd",
+    "text": "事少钱多，情绪稳定"
+   },
+   {
+    "t": "xf",
+    "text": "能做事，也能被看见"
+   },
+   {
+    "t": "yc",
+    "text": "团队氛围好，大家都好过"
+   },
+   {
+    "t": "lz",
+    "text": "不打工"
+   }
+  ]
+ }
+];
+
+const KEY_ORDER = ["yx", "jb", "my", "pj", "wd", "xf", "yc", "lz", "hh", "gd"];
+let scores = {};
+let idx = 0;
+
+function maxPossible() {
+  const m = {};
+  KEY_ORDER.forEach(k => { m[k] = 0; });
+  QUESTIONS.forEach(item => item.opts.forEach(o => { m[o.t] += 1; }));
+  return m;
+}
+const MAXS = maxPossible();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = {};
+  KEY_ORDER.forEach(k => { scores[k] = 0; });
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function bestType() {
+  let best = KEY_ORDER[0];
+  KEY_ORDER.forEach(k => {
+    if (scores[k] / MAXS[k] > scores[best] / MAXS[best]) { best = k; }
+  });
+  return best;
+}
+
+function renderResult() {
+  const r = TYPES[bestType()];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[bestType()];
+  const text = "我在牛马图鉴里被鉴定为【" + r.title + "】" + r.emoji + " 你也来测测是什么 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测测你是哪种牛马打工人", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里召唤同款吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
