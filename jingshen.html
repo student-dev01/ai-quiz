@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测测你的精神状态是哪种发疯人格</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d;
+    color: #eef2ff;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(123,92,255,.22), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(76,201,240,.18), transparent 60%),
+      #0b0f1d;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tape {
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #4cc9f0, #7b5cff, #4cc9f0);
+    margin-bottom: 26px;
+    box-shadow: 0 0 16px rgba(123,92,255,.22);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #4cc9f0;
+    border: 1px solid rgba(76,201,240,.18);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #4cc9f0; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point {
+    font-size: 13px;
+    color: #c7cdf0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .point b { color: #4cc9f0; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0f1d;
+    background: linear-gradient(90deg, #4cc9f0 0%, #7b5cff 100%);
+    box-shadow: 0 6px 22px rgba(123,92,255,.22);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #c7cdf0;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4cc9f0, #7b5cff); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #4cc9f0; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #151a30;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e9ff;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #4cc9f0; background: #1b2242; }
+
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #10121c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size: 56px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 30px; font-weight: 900; letter-spacing: 1px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.13);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7390; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(10,12,24,.9);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">精神状态鉴定中心 · 出品</p>
+    <h1>测测你的精神状态<br>是哪种<span class="hl">发疯人格</span></h1>
+    <p class="sub">最近的日子过成什么样，你心里其实有数</p>
+    <div class="points">
+      <p class="point">✅ <b>发疯浓度</b>｜笑着说话，说着说着就不对劲了</p>
+      <p class="point">✅ <b>崩溃阈值</b>｜哪句话能让你当场破防</p>
+      <p class="point">✅ <b>续航能力</b>｜从 emo 到满血要多久</p>
+      <p class="point">✅ <b>人格鉴定</b>｜你的精神状态叫什么名字</p>
+    </div>
+    <p class="robot">🌀</p>
+    <p class="disclaim">趣味测试仅供娱乐，测完记得对自己好一点</p>
+    <button class="btn-main" type="button" onclick="start()">点击测试 →</button>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">🙂</p>
+      <p class="tag-line">精神状态鉴定结果</p>
+      <p class="title" id="r-title"></p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()">转发到群里，看看谁病得最重</button>
+    <button class="btn-sub" type="button" onclick="restart()">再测一遍</button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+const TYPES = {
+ "yd": {
+  "emoji": "😵‍💫",
+  "title": "已读乱回型",
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#8b5cf6 100%)",
+  "chips": [
+   "信号串线",
+   "答非所问"
+  ],
+  "desc": "你回消息的速度不慢，就是内容和问题没什么关系。脑子里的频道永远比对话框多开三个，别人问东你答西，答完还觉得自己挺有逻辑。",
+  "tip": "温馨提示：重要的事建议打字前先读一遍对方的问题。"
+ },
+ "xf": {
+  "emoji": "😄",
+  "title": "笑着发疯型",
+  "color": "linear-gradient(160deg,#fda4af 0%,#f43f5e 100%)",
+  "chips": [
+   "面带微笑",
+   "内心爆炸"
+  ],
+  "desc": "你永远在笑。加班在笑，被气到也在笑，笑到最后同事都有点怕你。你把所有的崩溃都包装成了一句「没事呀」，杀伤力反而更大。",
+  "tip": "温馨提示：偶尔不笑一次，世界不会塌。"
+ },
+ "zx": {
+  "emoji": "🌙",
+  "title": "深夜哲学家型",
+  "color": "linear-gradient(160deg,#a5b4fc 0%,#4f46e5 100%)",
+  "chips": [
+   "凌晨三点",
+   "人生意义"
+  ],
+  "desc": "白天你是个正常人，凌晨两点你会突然开始思考人为什么活着、这份工作有什么意义、三年前那句话到底什么意思。想完照常上班。",
+  "tip": "温馨提示：想得通是哲学，想不通是失眠。"
+ },
+ "dz": {
+  "emoji": "💊",
+  "title": "电子布洛芬型",
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 100%)",
+  "chips": [
+   "刷视频续命",
+   "碎片止痛"
+  ],
+  "desc": "你的情绪靠短视频、外卖和购物车维持。难受的时候不找人，先刷半小时，刷完好像就好了，虽然问题一个没解决。",
+  "tip": "温馨提示：止痛可以，别忘了偶尔治一下。"
+ },
+ "mh": {
+  "emoji": "🔋",
+  "title": "满血复活型",
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)",
+  "chips": [
+   "自愈拉满",
+   "忘性极好"
+  ],
+  "desc": "你的情绪像手机快充，崩溃十分钟，睡一觉又是新人。昨天哭着说干不下去了，今天已经在群里发表情包。",
+  "tip": "温馨提示：恢复快是天赋，但积累的疲惫也会记账。"
+ },
+ "ft": {
+  "emoji": "🛌",
+  "title": "佛系躺平型",
+  "color": "linear-gradient(160deg,#d6d3d1 0%,#78716c 100%)",
+  "chips": [
+   "与世无争",
+   "明天再说"
+  ],
+  "desc": "你的口头禅是「都行」「算了」「不急」。不是没情绪，是懒得为不值得的事消耗。别人替你着急，你替别人着急什么。",
+  "tip": "温馨提示：躺平很爽，但别躺到错过真正想要的东西。"
+ },
+ "by": {
+  "emoji": "🔥",
+  "title": "暴躁小太阳型",
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)",
+  "chips": [
+   "火气旺盛",
+   "心是热的"
+  ],
+  "desc": "你说话嗓门大、脾气冲，气头上什么都敢说。但真有人需要帮忙，第一个到场的还是你。嘴上不饶人，事儿上最仗义。",
+  "tip": "温馨提示：你的火气值得，但记得给在意的人留个缓冲。"
+ },
+ "zy": {
+  "emoji": "🫠",
+  "title": "嘴硬心软型",
+  "color": "linear-gradient(160deg,#f9a8d4 0%,#db2777 100%)",
+  "chips": [
+   "死要面子",
+   "偷偷关心"
+  ],
+  "desc": "「关我什么事」是你说的，「我看看他怎么了」是你做的。你从不当面示弱，但谁的生日、谁的忌口，你记得比谁都清楚。",
+  "tip": "温馨提示：偶尔把心里那句软话说出口，不丢人。"
+ },
+ "yr": {
+  "emoji": "📦",
+  "title": "预制人型",
+  "color": "linear-gradient(160deg,#cbd5e1 0%,#64748b 100%)",
+  "chips": [
+   "标准回答",
+   "情绪规范化"
+  ],
+  "desc": "「挺好的」「没事」「收到」——你的回答像统一配送的，情绪被压成了一个标准尺寸。省事、安全，就是有时候自己也分不清是真好还是习惯了。",
+  "tip": "温馨提示：偶尔说一句不那么标准的话，会轻松很多。"
+ },
+ "em": {
+  "emoji": "🌧️",
+  "title": "突然 emo 型",
+  "color": "linear-gradient(160deg,#94a3b8 0%,#475569 100%)",
+  "chips": [
+   "毫无预警",
+   "一阵就好"
+  ],
+  "desc": "你的低落从来不看场合。地铁上、会议中、吃着饭，突然就沉下去了，也说不上为什么。好在来得快去得也快，雨停了你还是你。",
+  "tip": "温馨提示：不用为「没有理由的低落」找理由。"
+ }
+};
+
+const QUESTIONS = [
+ {
+  "q": "闹钟响了第六遍，你会？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "按掉，然后梦见自己在按闹钟"
+   },
+   {
+    "t": "xf",
+    "text": "笑着按掉：今天也要全力以赴哦"
+   },
+   {
+    "t": "zx",
+    "text": "躺着想：人为什么会被一个铃声支配"
+   },
+   {
+    "t": "dz",
+    "text": "先刷十分钟视频，攒点起床的动力"
+   }
+  ]
+ },
+ {
+  "q": "地铁上有人踩了你一脚还装没事，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "一秒就忘，下车还在哼歌"
+   },
+   {
+    "t": "ft",
+    "text": "算了，鞋脏了不影响我活着"
+   },
+   {
+    "t": "by",
+    "text": "当场回一句，事后自己先笑场"
+   },
+   {
+    "t": "zy",
+    "text": "嘴上说没事，心里记了他三站"
+   }
+  ]
+ },
+ {
+  "q": "领导问「最近怎么样」，你？",
+  "opts": [
+   {
+    "t": "yr",
+    "text": "挺好的，谢谢领导关心"
+   },
+   {
+    "t": "em",
+    "text": "突然被戳到，差点没绷住"
+   },
+   {
+    "t": "yd",
+    "text": "挺好的，我家猫昨天也这么问"
+   },
+   {
+    "t": "xf",
+    "text": "特别好，好到我每天都在想请假"
+   }
+  ]
+ },
+ {
+  "q": "加班到十点，走出楼看到月亮，你？",
+  "opts": [
+   {
+    "t": "zx",
+    "text": "站着想了三分钟人生的意义"
+   },
+   {
+    "t": "dz",
+    "text": "点开短视频，让脑子先下班"
+   },
+   {
+    "t": "mh",
+    "text": "深呼吸，明天又是新的一天"
+   },
+   {
+    "t": "ft",
+    "text": "月亮挺圆，反正我也不急"
+   }
+  ]
+ },
+ {
+  "q": "朋友的消息你三天没回，因为？",
+  "opts": [
+   {
+    "t": "by",
+    "text": "想回的时候在气头上，气过了就忘了"
+   },
+   {
+    "t": "zy",
+    "text": "回了，只是回给了另一个人"
+   },
+   {
+    "t": "yr",
+    "text": "在等一个更合适的措辞，等到忘了"
+   },
+   {
+    "t": "em",
+    "text": "那三天状态不好，谁都不想理"
+   }
+  ]
+ },
+ {
+  "q": "出门发现下雨没带伞，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "站在屋檐下，认真思考自己是谁"
+   },
+   {
+    "t": "xf",
+    "text": "淋着走，反正妆已经花了"
+   },
+   {
+    "t": "zx",
+    "text": "雨挺公平的，谁都得淋"
+   },
+   {
+    "t": "dz",
+    "text": "下单一把伞，顺便买了三样别的"
+   }
+  ]
+ },
+ {
+  "q": "外卖送错了，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "算了，正好尝尝新口味"
+   },
+   {
+    "t": "ft",
+    "text": "能吃就行，不折腾"
+   },
+   {
+    "t": "by",
+    "text": "当场找客服，声音有点大"
+   },
+   {
+    "t": "zy",
+    "text": "说不用换，然后默默吃完"
+   }
+  ]
+ },
+ {
+  "q": "群里突然 @全体成员，你？",
+  "opts": [
+   {
+    "t": "yr",
+    "text": "收到，谢谢"
+   },
+   {
+    "t": "em",
+    "text": "心跳漏一拍，以为要出事"
+   },
+   {
+    "t": "yd",
+    "text": "收到，顺便回了个表情包"
+   },
+   {
+    "t": "xf",
+    "text": "收到（并已开始写辞职信草稿）"
+   }
+  ]
+ },
+ {
+  "q": "周末睡到下午三点才醒，你？",
+  "opts": [
+   {
+    "t": "zx",
+    "text": "先思考一下时间到底存不存在"
+   },
+   {
+    "t": "dz",
+    "text": "躺着刷到五点，然后天黑了"
+   },
+   {
+    "t": "mh",
+    "text": "起来洗个头，一天才刚开始"
+   },
+   {
+    "t": "ft",
+    "text": "睡到几点都是睡，明天再说"
+   }
+  ]
+ },
+ {
+  "q": "刷到别人晒年终奖，你？",
+  "opts": [
+   {
+    "t": "by",
+    "text": "评论区阴阳一句，然后继续刷"
+   },
+   {
+    "t": "zy",
+    "text": "嘴上说不羡慕，手指点了收藏"
+   },
+   {
+    "t": "yr",
+    "text": "恭喜恭喜，真棒"
+   },
+   {
+    "t": "em",
+    "text": "突然觉得自己这一年白过了"
+   }
+  ]
+ },
+ {
+  "q": "手机只剩 3% 电，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "一边找线，一边回了个不相关的消息"
+   },
+   {
+    "t": "xf",
+    "text": "关机前发最后一条：我走了"
+   },
+   {
+    "t": "zx",
+    "text": "没电也好，终于有人能让我放下手机"
+   },
+   {
+    "t": "dz",
+    "text": "先把最后一条视频看完"
+   }
+  ]
+ },
+ {
+  "q": "排队一小时被告知没号了，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "换一家，反正附近吃的多"
+   },
+   {
+    "t": "ft",
+    "text": "算了，回家煮面"
+   },
+   {
+    "t": "by",
+    "text": "当场理论，声音整个大厅都听见"
+   },
+   {
+    "t": "zy",
+    "text": "说没事，回去路上骂了一路"
+   }
+  ]
+ },
+ {
+  "q": "亲戚问你工资多少，你？",
+  "opts": [
+   {
+    "t": "yr",
+    "text": "一般般，够花"
+   },
+   {
+    "t": "em",
+    "text": "被问住了，笑了一下没说话"
+   },
+   {
+    "t": "yd",
+    "text": "还行，够我家猫吃三个月"
+   },
+   {
+    "t": "xf",
+    "text": "不多，刚好够我每天想辞职"
+   }
+  ]
+ },
+ {
+  "q": "深夜两点你还醒着，在干什么？",
+  "opts": [
+   {
+    "t": "zx",
+    "text": "复盘三年前的一句对话"
+   },
+   {
+    "t": "dz",
+    "text": "刷到一个修驴蹄子的视频，看完了"
+   },
+   {
+    "t": "mh",
+    "text": "放下手机，五分钟睡着"
+   },
+   {
+    "t": "ft",
+    "text": "睡不着就躺着，躺着也是休息"
+   }
+  ]
+ },
+ {
+  "q": "朋友圈有人结婚了，你？",
+  "opts": [
+   {
+    "t": "by",
+    "text": "点个赞，心里嘀咕一句真快"
+   },
+   {
+    "t": "zy",
+    "text": "评论祝福，转头跟朋友说我不急"
+   },
+   {
+    "t": "yr",
+    "text": "新婚快乐，百年好合"
+   },
+   {
+    "t": "em",
+    "text": "突然有点空"
+   }
+  ]
+ },
+ {
+  "q": "电脑蓝屏，东西没保存，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "盯着屏幕，脑子里在想晚饭吃什么"
+   },
+   {
+    "t": "xf",
+    "text": "笑了，笑得很久"
+   },
+   {
+    "t": "zx",
+    "text": "数据会消失，努力也会，挺哲学的"
+   },
+   {
+    "t": "dz",
+    "text": "先躺一会儿，缓缓"
+   }
+  ]
+ },
+ {
+  "q": "同事把活推给你，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "行，反正我手快"
+   },
+   {
+    "t": "ft",
+    "text": "做吧，做完就下班"
+   },
+   {
+    "t": "by",
+    "text": "直接说不，语气不太好"
+   },
+   {
+    "t": "zy",
+    "text": "说这不该我做，然后还是做了"
+   }
+  ]
+ },
+ {
+  "q": "体检报告出来几个箭头，你？",
+  "opts": [
+   {
+    "t": "yr",
+    "text": "谢谢医生，我会注意的"
+   },
+   {
+    "t": "em",
+    "text": "盯着那几个箭头看了很久"
+   },
+   {
+    "t": "yd",
+    "text": "箭头挺多，像在指路"
+   },
+   {
+    "t": "xf",
+    "text": "挺好的，终于有理由早睡了（并不会）"
+   }
+  ]
+ },
+ {
+  "q": "一个人吃饭，你？",
+  "opts": [
+   {
+    "t": "zx",
+    "text": "吃得挺慢，想了很多"
+   },
+   {
+    "t": "dz",
+    "text": "必须配个视频，不然吃不下"
+   },
+   {
+    "t": "mh",
+    "text": "挺好，想吃什么点什么"
+   },
+   {
+    "t": "ft",
+    "text": "随便吃点，反正一个人"
+   }
+  ]
+ },
+ {
+  "q": "被人当面夸了一句，你？",
+  "opts": [
+   {
+    "t": "by",
+    "text": "嘴上说没有没有，心里美一天"
+   },
+   {
+    "t": "zy",
+    "text": "说别夸我，然后又问一句真的吗"
+   },
+   {
+    "t": "yr",
+    "text": "谢谢，你也是"
+   },
+   {
+    "t": "em",
+    "text": "第一反应是：他是不是有事求我"
+   }
+  ]
+ },
+ {
+  "q": "电梯里遇到不熟的同事，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "聊着聊着说到了他孩子上学"
+   },
+   {
+    "t": "xf",
+    "text": "笑着说今天天气真好（外面在下雨）"
+   },
+   {
+    "t": "zx",
+    "text": "盯着楼层数字，想人为什么非要寒暄"
+   },
+   {
+    "t": "dz",
+    "text": "低头看手机，假装在回重要消息"
+   }
+  ]
+ },
+ {
+  "q": "计划好的事临时取消，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "正好，我可以去做别的"
+   },
+   {
+    "t": "ft",
+    "text": "本来也不太想去"
+   },
+   {
+    "t": "by",
+    "text": "早说啊，我都出门了"
+   },
+   {
+    "t": "zy",
+    "text": "说没事，回去把票退了"
+   }
+  ]
+ },
+ {
+  "q": "生日没人记得，你？",
+  "opts": [
+   {
+    "t": "yr",
+    "text": "自己也当没这回事"
+   },
+   {
+    "t": "em",
+    "text": "晚上一个人坐了很久"
+   },
+   {
+    "t": "yd",
+    "text": "给自己点了个蛋糕，备注写给别人"
+   },
+   {
+    "t": "xf",
+    "text": "祝我生日快乐，我说谢谢"
+   }
+  ]
+ },
+ {
+  "q": "半夜刷到一条扎心文案，你？",
+  "opts": [
+   {
+    "t": "zx",
+    "text": "截图存下来，反复看"
+   },
+   {
+    "t": "dz",
+    "text": "再刷十条，把情绪盖过去"
+   },
+   {
+    "t": "mh",
+    "text": "看完就忘，第二天照样上班"
+   },
+   {
+    "t": "ft",
+    "text": "文案而已，睡吧"
+   }
+  ]
+ },
+ {
+  "q": "被安排一个不想去的饭局，你？",
+  "opts": [
+   {
+    "t": "by",
+    "text": "直接说不去，理由都懒得编"
+   },
+   {
+    "t": "zy",
+    "text": "说不去，最后还是去了"
+   },
+   {
+    "t": "yr",
+    "text": "不好意思，那天有事"
+   },
+   {
+    "t": "em",
+    "text": "答应了，然后在心里演了一晚上"
+   }
+  ]
+ },
+ {
+  "q": "工资到账那一刻，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "先看余额，再看日期，确认是不是我的"
+   },
+   {
+    "t": "xf",
+    "text": "笑了，然后打开购物车"
+   },
+   {
+    "t": "zx",
+    "text": "这笔钱能换来多少自由"
+   },
+   {
+    "t": "dz",
+    "text": "立刻下单三样收藏已久的东西"
+   }
+  ]
+ },
+ {
+  "q": "排队时有人插队，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "算了，可能他真赶时间"
+   },
+   {
+    "t": "ft",
+    "text": "多等一分钟，无所谓"
+   },
+   {
+    "t": "by",
+    "text": "直接喊：后面排队"
+   },
+   {
+    "t": "zy",
+    "text": "瞪了他一眼，没说话"
+   }
+  ]
+ },
+ {
+  "q": "收到一条「在吗」，你？",
+  "opts": [
+   {
+    "t": "yr",
+    "text": "在的，你说"
+   },
+   {
+    "t": "em",
+    "text": "心里一紧，先想最坏的可能"
+   },
+   {
+    "t": "yd",
+    "text": "在，也可能不在"
+   },
+   {
+    "t": "xf",
+    "text": "在，但我可能马上就不在了"
+   }
+  ]
+ },
+ {
+  "q": "周末独处的下午，你？",
+  "opts": [
+   {
+    "t": "zx",
+    "text": "坐在窗边，想了很多以前的事"
+   },
+   {
+    "t": "dz",
+    "text": "躺着刷了三小时"
+   },
+   {
+    "t": "mh",
+    "text": "收拾房间，然后出门走走"
+   },
+   {
+    "t": "ft",
+    "text": "躺着，什么也不干"
+   }
+  ]
+ },
+ {
+  "q": "看到同龄人升职了，你？",
+  "opts": [
+   {
+    "t": "by",
+    "text": "嘴上说恭喜，心里有点堵"
+   },
+   {
+    "t": "zy",
+    "text": "说不羡慕，晚上投了三份简历"
+   },
+   {
+    "t": "yr",
+    "text": "恭喜，实至名归"
+   },
+   {
+    "t": "em",
+    "text": "突然开始怀疑自己"
+   }
+  ]
+ },
+ {
+  "q": "家里催你早点睡，你？",
+  "opts": [
+   {
+    "t": "yd",
+    "text": "好，然后继续刷"
+   },
+   {
+    "t": "xf",
+    "text": "笑着答应，然后熬到三点"
+   },
+   {
+    "t": "zx",
+    "text": "睡不睡，时间都会过去"
+   },
+   {
+    "t": "dz",
+    "text": "再刷五分钟（三小时后）"
+   }
+  ]
+ },
+ {
+  "q": "这一年快过完了，你？",
+  "opts": [
+   {
+    "t": "mh",
+    "text": "挺好的，明年继续"
+   },
+   {
+    "t": "ft",
+    "text": "过完就过完了"
+   },
+   {
+    "t": "by",
+    "text": "又一年，气死我了"
+   },
+   {
+    "t": "zy",
+    "text": "说没什么收获，其实偷偷存了钱"
+   }
+  ]
+ }
+];
+
+const KEY_ORDER = ["yd", "xf", "zx", "dz", "mh", "ft", "by", "zy", "yr", "em"];
+let scores = {};
+let idx = 0;
+
+function maxPossible() {
+  const m = {};
+  KEY_ORDER.forEach(k => { m[k] = 0; });
+  QUESTIONS.forEach(item => item.opts.forEach(o => { m[o.t] += 1; }));
+  return m;
+}
+const MAXS = maxPossible();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = {};
+  KEY_ORDER.forEach(k => { scores[k] = 0; });
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function bestType() {
+  let best = KEY_ORDER[0];
+  KEY_ORDER.forEach(k => {
+    if (scores[k] / MAXS[k] > scores[best] / MAXS[best]) { best = k; }
+  });
+  return best;
+}
+
+function renderResult() {
+  const r = TYPES[bestType()];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[bestType()];
+  const text = "我最近的精神状态被鉴定为【" + r.title + "】" + r.emoji + " 你也来测测是什么 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测测你的精神状态是哪种发疯人格", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里召唤同款吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
