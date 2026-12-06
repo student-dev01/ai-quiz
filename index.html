@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测一测，你是 AI 时代的哪种搭子</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d;
+    color: #eef2ff;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(123,92,255,.22), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(76,201,240,.16), transparent 60%),
+      #0b0f1d;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tape {
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #4cc9f0, #7b5cff, #4cc9f0);
+    margin-bottom: 26px;
+    box-shadow: 0 0 16px rgba(123,92,255,.45);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #9ee7ff;
+    border: 1px solid rgba(76,201,240,.45);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #9ee7ff; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point {
+    font-size: 13px;
+    color: #c7cdf0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .point b { color: #9ee7ff; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0f1d;
+    background: linear-gradient(90deg, #4cc9f0 0%, #7b5cff 100%);
+    box-shadow: 0 6px 22px rgba(94,120,255,.35);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #c7cdf0;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4cc9f0, #7b5cff); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #9ee7ff; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #151a30;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e9ff;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #4cc9f0; background: #1b2242; }
+
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #10121c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size: 56px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 30px; font-weight: 900; letter-spacing: 1px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.13);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7390; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(10,12,24,.9);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 视图：封面（落地文案，严格按模板） ===== -->
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">AI 搭子鉴定所 · 出品</p>
+    <h1>测一测，<br>你是 AI 时代的<span class="hl">哪种搭子</span></h1>
+    <p class="sub"><span>凭你的使用习惯，鉴定你的专属 AI 人格</span></p>
+    <div class="points">
+      <p class="point"><span>✅ <b>使用习惯</b>｜每个动作都有答案</span></p>
+      <p class="point"><span>✅ <b>提效浓度</b>｜用法里藏着段位</span></p>
+      <p class="point"><span>✅ <b>依赖指数</b>｜测你现在到哪一步</span></p>
+      <p class="point"><span>✅ <b>人格鉴定</b>｜AI 眼里你是什么人</span></p>
+    </div>
+    <p class="robot">🤖</p>
+    <p class="disclaim"><span>趣味测试仅供娱乐，AI 看了都想给你点赞</span></p>
+    <button class="btn-main" type="button" onclick="start()"><span>点击测试 →</span></button>
+  </section>
+
+  <!-- ===== 视图：题目 ===== -->
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">🧙</p>
+      <p class="tag-line"><span>AI 搭子鉴定结果</span></p>
+      <p class="title" id="r-title">灵魂话术师型</p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()"><span>转发到群里，看看谁是真搭子</span></button>
+    <button class="btn-sub" type="button" onclick="restart()"><span>再测一遍</span></button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+/* ===== 结果池：10 个类型，严格按模板要求全部包含 ===== */
+const TYPES = {
+  zh: { emoji: "👑", title: "天选指挥官型", sub: "你派单，它干活，分工明确", color: "linear-gradient(160deg,#ffd257 0%,#ff9f1c 100%)",
+    chips: ["派单大师", "验收狂魔"],
+    desc: "你从不亲自干活，你只负责把需求拆明白。AI 在你手里不是工具，是编制内的下属：任务拆解、进度把控、验收标准，一条龙安排得明明白白。",
+    tip: "温馨提示：记得偶尔夸夸它，毕竟没有离职风险的好员工不多了。" },
+  hs: { emoji: "🧙", title: "灵魂话术师型", sub: "一句 prompt 精准拿捏，AI 最听你的", color: "linear-gradient(160deg,#a78bfa 0%,#7c3aed 100%)",
+    chips: ["prompt 仙人", "一次到位"],
+    desc: "别人还在「帮我写一下」，你已经在用角色扮演开场、输出格式收尾。你说的每句话 AI 都能听懂，因为你早就摸清了它的脾气。",
+    tip: "温馨提示：话术再精，也别忘了留一手自己的思考。" },
+  qn: { emoji: "🤝", title: "全能搭子型", sub: "学习干活唠嗑，样样都找它", color: "linear-gradient(160deg,#fda4af 0%,#fb7185 100%)",
+    chips: ["全包选手", "情绪价值供应商"],
+    desc: "上午让它改简历，中午问它吃什么，晚上跟它唠人生。AI 对你来说是同事、饭搭子和树洞的三合一，分工明确，童叟无欺。",
+    tip: "温馨提示：它确实全都能接，但记得也陪陪现实里的朋友。" },
+  bp: { emoji: "🆓", title: "白嫖古典型", sub: "免费额度玩到极致，付费是不可能付费的", color: "linear-gradient(160deg,#6ee7b7 0%,#10b981 100%)",
+    chips: ["额度战神", "比价大师"],
+    desc: "你对各家免费额度的刷新时间倒背如流，永远能在付费前一秒切到下家。你的 AI 账单常年稳定保持在：0 元。",
+    tip: "温馨提示：省下的钱是真实的，被省掉的时间也是真实的。" },
+  kj: { emoji: "💳", title: "重度氪金型", sub: "会员 API 全家桶，账单比饭钱还高", color: "linear-gradient(160deg,#fdba74 0%,#f97316 100%)",
+    chips: ["全家桶用户", "上限探索者"],
+    desc: "会员、API、增值服务你全都有，问就是「一分钱一分货」。你的 AI 账单可能比饭钱还高，但效率也是真的拉满。",
+    tip: "温馨提示：氪金一时爽，月底对账记得深呼吸。" },
+  yl: { emoji: "🫂", title: "赛博依赖型", sub: "十个字以上的事，都想让它一起想", color: "linear-gradient(160deg,#7dd3fc 0%,#38bdf8 100%)",
+    chips: ["全天候挂机", "AI 树洞"],
+    desc: "写东西找它、做决定问它、emo 了也找它。它已经不只是工具，是你的赛博家人，24 小时在线那种。",
+    tip: "温馨提示：它永远在线是真的，但你的独立思考也要在线。" },
+  cx: { emoji: "🚀", title: "尝鲜先锋型", sub: "新模型新工具，永远第一批冲", color: "linear-gradient(160deg,#bef264 0%,#84cc16 100%)",
+    chips: ["首发体验官", "内测猎人"],
+    desc: "新模型发布当天你必冲，新工具上线你必试。别人还在看评测，你已经玩出了三种新用法，你的体验报告比官方文档还全。",
+    tip: "温馨提示：尝鲜虽爽，主力工具记得留一个稳定的。" },
+  lx: { emoji: "🧊", title: "冷静理性型", sub: "用但不依赖，AI 只是个工具人", color: "linear-gradient(160deg,#93c5fd 0%,#3b82f6 100%)",
+    chips: ["工具人管理", "按需续费"],
+    desc: "你用 AI，但从不迷信 AI。该问就问，该查就查，到期续费看心情。你是 AI 圈最清醒的用户——它很好，但你更好。",
+    tip: "温馨提示：理性是你的护城河，偶尔放飞一下也没关系。" },
+  aj: { emoji: "🔍", title: "幻觉安检员型", sub: "AI 说的每一句，你都要查完再信", color: "linear-gradient(160deg,#5eead4 0%,#14b8a6 100%)",
+    chips: ["事实核查", "灵魂拷问"],
+    desc: "「你确定吗？」「出处呢？」「再确认一遍。」——这是你的口头禅。AI 在你面前不敢瞎说，因为你真的会查。",
+    tip: "温馨提示：你已经赢过九成用户了，剩下的一成靠直觉。" },
+  sg: { emoji: "🛠️", title: "手工匠人型", sub: "能自己动手绝不麻烦 AI，偶尔真香", color: "linear-gradient(160deg,#fcd34d 0%,#d97706 100%)",
+    chips: ["亲手干", "真香预备役"],
+    desc: "计算自己算，文章自己写，只有实在搞不定了才请出 AI。你的基本功，是这年头最稀缺的东西。",
+    tip: "温馨提示：偶尔用 AI 提效不丢人，真香定律了解一下。" }
+};
+
+/* ===== 题库：32 道单选，每题 4 选项，每个选项绑定一个结果计分标签 ===== */
+const QUESTIONS = [
+  { q: "打开 AI 的第一句话，你通常说？", opts: [
+    { t: "zh", text: "直接甩需求：「帮我写个xx」" },
+    { t: "hs", text: "背景+角色+要求+格式，一整套完整 prompt" },
+    { t: "qn", text: "「在吗在吗」，先唠两句再派活" },
+    { t: "yl", text: "「你觉得我今天状态怎么样」，纯闲聊" }
+  ]},
+  { q: "你写 prompt 的画风是？", opts: [
+    { t: "zh", text: "五字真言：「写个xx，快点」" },
+    { t: "hs", text: "角色扮演开场，输出格式收尾，工整得像论文" },
+    { t: "bp", text: "从群里收藏的模板里复制一个" },
+    { t: "qn", text: "先说「请你帮我」，再夸它一句，怕它摆烂" }
+  ]},
+  { q: "AI 答得不对时，你的第一反应是？", opts: [
+    { t: "hs", text: "换个问法，重新组织语言再问一遍" },
+    { t: "aj", text: "「你确定吗？」开启连环追问" },
+    { t: "sg", text: "关掉窗口，自己动手查" },
+    { t: "yl", text: "算了，它也挺努力的" }
+  ]},
+  { q: "你的 AI 付费现状是？", opts: [
+    { t: "bp", text: "免费额度精打细算，一个 token 都不浪费" },
+    { t: "lx", text: "只开一个刚需会员，到期再续" },
+    { t: "kj", text: "会员+API+增值服务，全家桶安排" },
+    { t: "qn", text: "AI 费已列入生活费固定支出，学习干活全靠它" }
+  ]},
+  { q: "凌晨两点赶活，你会？", opts: [
+    { t: "zh", text: "先把需求拆好一次派给 AI，自己去睡" },
+    { t: "yl", text: "让 AI 全程陪跑，一起改到天亮" },
+    { t: "sg", text: "自己硬肝，AI 只用来查资料" },
+    { t: "cx", text: "顺便试试新模型熬夜效果如何" }
+  ]},
+  { q: "AI 给了一个你不确定的数据，你会？", opts: [
+    { t: "yl", text: "直接用，出事再说" },
+    { t: "aj", text: "上网查证，翻原文献核对" },
+    { t: "sg", text: "自己动手算一遍验证" },
+    { t: "bp", text: "发群里问同学，白嫖一下人力" }
+  ]},
+  { q: "新模型发布当天，你会？", opts: [
+    { t: "cx", text: "第一时间冲去测评，不玩明白不睡" },
+    { t: "lx", text: "等风评稳定了再说" },
+    { t: "bp", text: "「要付费？那没事了」" },
+    { t: "kj", text: "直接买最高档试试上限" }
+  ]},
+  { q: "你和 AI 的聊天记录画风是？", opts: [
+    { t: "zh", text: "清一色正经需求指令" },
+    { t: "hs", text: "长篇深度对话，越聊越起劲" },
+    { t: "qn", text: "前半段干活，后半段唠人生" },
+    { t: "yl", text: "每句后面都跟「谢谢」「辛苦了」" }
+  ]},
+  { q: "群里有人问「这题怎么做」，你会？", opts: [
+    { t: "zh", text: "甩给 AI 三分钟出答案发群里" },
+    { t: "aj", text: "AI 答案先自己验一遍再发" },
+    { t: "sg", text: "直接把自己踩过的坑讲给对方" },
+    { t: "bp", text: "甩一个白嫖来的教程合集" }
+  ]},
+  { q: "你的收藏夹里最多的是？", opts: [
+    { t: "bp", text: "别人整理的资料包和 prompt 模板" },
+    { t: "hs", text: "自己调教出来的 prompt 库" },
+    { t: "cx", text: "各种新工具的官网链接" },
+    { t: "yl", text: "AI 帮你排的学习计划（还没执行）" }
+  ]},
+  { q: "考试周的 AI 使用姿势是？", opts: [
+    { t: "zh", text: "课件全喂给它，总结重点直接背" },
+    { t: "aj", text: "让它出模拟题考自己" },
+    { t: "qn", text: "当背书搭子，一问一答唠到天亮" },
+    { t: "sg", text: "「背书这种事，还是得自己来」" }
+  ]},
+  { q: "遇到不会做的题，你会？", opts: [
+    { t: "yl", text: "拍照发给 AI，要完整解题步骤" },
+    { t: "sg", text: "让它只给提示，剩下的自己推" },
+    { t: "aj", text: "让它解完再给它讲一遍，看它挑不挑得出错" },
+    { t: "qn", text: "先问室友，室友不会再问 AI" }
+  ]},
+  { q: "你手机里装了几个 AI 应用？", opts: [
+    { t: "lx", text: "就一个，用透它" },
+    { t: "cx", text: "一屏都装满了" },
+    { t: "qn", text: "每个细分任务配一个专门的" },
+    { t: "sg", text: "装过一圈，全卸了，回归亲手干" }
+  ]},
+  { q: "你让 AI 干过最离谱的事是？", opts: [
+    { t: "qn", text: "帮你写道歉小作文" },
+    { t: "zh", text: "扮演最凶的面试官，模拟拷打你" },
+    { t: "bp", text: "帮你算这个月饭钱怎么省" },
+    { t: "yl", text: "帮你给游戏角色起名写语录" }
+  ]},
+  { q: "AI 回复太长时，你会？", opts: [
+    { t: "zh", text: "「说重点」，直接打断" },
+    { t: "hs", text: "全文读完，顺便偷学它的表达" },
+    { t: "lx", text: "直接问「结论是啥」" },
+    { t: "bp", text: "太长了，但先收藏了" }
+  ]},
+  { q: "让 AI 写周报或总结，你会？", opts: [
+    { t: "zh", text: "丢一堆流水账，让它润色成文" },
+    { t: "hs", text: "给模板+风格+往期案例，一次到位" },
+    { t: "aj", text: "自己写完再让 AI 挑错" },
+    { t: "yl", text: "周报全靠 AI，你负责点赞" }
+  ]},
+  { q: "别人的 prompt 卖 9.9 一份，你会？", opts: [
+    { t: "bp", text: "「先搜免费版，搜不到再说」" },
+    { t: "lx", text: "「买可以，先对比三家」" },
+    { t: "hs", text: "「不买，自己调教出来的才顺手」" },
+    { t: "kj", text: "「买十份，汇总成自己的库」" }
+  ]},
+  { q: "你的 AI 有专属名字吗？", opts: [
+    { t: "yl", text: "有昵称，天天喊" },
+    { t: "lx", text: "没有，就是个高效工具" },
+    { t: "hs", text: "有，还配了人设设定" },
+    { t: "zh", text: "名字天天换，看它当天表现" }
+  ]},
+  { q: "心情不好的时候会找 AI 聊吗？", opts: [
+    { t: "yl", text: "会，它比我嘴严" },
+    { t: "lx", text: "不会，情绪留给真人" },
+    { t: "cx", text: "会，专挑奇葩问题试探它" },
+    { t: "qn", text: "遇到过不去的坎，还是找朋友" }
+  ]},
+  { q: "用 AI 做的东西要交出去前，你会？", opts: [
+    { t: "yl", text: "直接交，效率第一" },
+    { t: "sg", text: "自己过一遍，改到像自己的手笔" },
+    { t: "aj", text: "数据事实一处一处核对" },
+    { t: "kj", text: "再开另一个 AI 交叉互审（两个会员都用上）" }
+  ]},
+  { q: "「AI 会不会取代你」，你的答案是？", opts: [
+    { t: "lx", text: "会用的人不会被取代，先学为敬" },
+    { t: "sg", text: "「它那么笨，还早着呢」" },
+    { t: "zh", text: "「取代之前，先让它给我打工」" },
+    { t: "yl", text: "「有点慌，所以天天用缓解焦虑」" }
+  ]},
+  { q: "你的 AI 聊天置顶了吗？", opts: [
+    { t: "yl", text: "置顶了，一天点开八百次" },
+    { t: "lx", text: "没置顶，要用才找" },
+    { t: "qn", text: "置顶了，工作生活全在里面" },
+    { t: "kj", text: "置顶了，官方上新必冲必充" }
+  ]},
+  { q: "看到别人晒「AI 一天出单 xxx」的帖子，你会？", opts: [
+    { t: "bp", text: "先研究流程能不能白嫖复刻" },
+    { t: "aj", text: "先分析案例靠不靠谱" },
+    { t: "cx", text: "心动，立刻开试" },
+    { t: "zh", text: "想的是「怎么让 AI 替我干」" }
+  ]},
+  { q: "AI 帮你干活时，你在干嘛？", opts: [
+    { t: "zh", text: "盯着它一步步生成，随时纠偏" },
+    { t: "yl", text: "摸鱼刷手机等结果" },
+    { t: "kj", text: "多开几个任务多线并行" },
+    { t: "sg", text: "它干活我也干活，人机各一半" }
+  ]},
+  { q: "你最常对 AI 说的三个字是？", opts: [
+    { t: "zh", text: "「继续」" },
+    { t: "aj", text: "「为什么」" },
+    { t: "yl", text: "「谢谢」" },
+    { t: "hs", text: "「重来」" }
+  ]},
+  { q: "期末小组作业里，你的角色是？", opts: [
+    { t: "hs", text: "全组 AI 顾问，帮大家调 prompt" },
+    { t: "zh", text: "把任务拆好，分给组员和 AI" },
+    { t: "bp", text: "白嫖别人问 AI 的结论" },
+    { t: "sg", text: "坚持自己的部分亲手做" }
+  ]},
+  { q: "你的相册截图里最多的是？", opts: [
+    { t: "qn", text: "AI 的神回复，准备发朋友圈" },
+    { t: "hs", text: "prompt 技巧截图" },
+    { t: "yl", text: "报错截图，攒着下次一起问" },
+    { t: "cx", text: "新工具的功能介绍图" }
+  ]},
+  { q: "AI 摆烂答非所问时，你会？", opts: [
+    { t: "hs", text: "换三层问法，嵌套式追问" },
+    { t: "aj", text: "「你再说一遍？认真的？」" },
+    { t: "kj", text: "换个模型再问一遍（反正会员都有）" },
+    { t: "sg", text: "自己上，它歇着吧" }
+  ]},
+  { q: "有人问你怎么用好 AI，你会？", opts: [
+    { t: "hs", text: "甩一个自己整理的文档" },
+    { t: "qn", text: "手把手教到对方学会" },
+    { t: "bp", text: "「先看官方文档，免费的最全」" },
+    { t: "sg", text: "「少用点，保持手感」" }
+  ]},
+  { q: "你的年度 AI 账单大概是？", opts: [
+    { t: "bp", text: "0 元，白嫖使我快乐" },
+    { t: "lx", text: "一杯奶茶钱，按需续费" },
+    { t: "kj", text: "具体数额不敢看" },
+    { t: "qn", text: "没算过，反正学习干活值回票价" }
+  ]},
+  { q: "未来一年的 AI 计划是？", opts: [
+    { t: "zh", text: "把它接进我的全部工作流" },
+    { t: "hs", text: "苦练 prompt，成为高阶玩家" },
+    { t: "cx", text: "每个新工具都尝一遍" },
+    { t: "lx", text: "保持现状，够用就好" }
+  ]},
+  { q: "深夜 emo 会找 AI 聊吗？", opts: [
+    { t: "yl", text: "会，它比谁都耐心" },
+    { t: "lx", text: "不会，情绪要留给真人" },
+    { t: "hs", text: "会，顺便练「怎么安慰人」的 prompt" },
+    { t: "sg", text: "不聊，自己写日记" }
+  ]}
+];
+
+/* ===== 状态与逻辑 ===== */
+const KEY_ORDER = ["zh", "hs", "qn", "bp", "kj", "yl", "cx", "lx", "aj", "sg"];
+let scores = {};
+let idx = 0;
+
+function maxPossible() {
+  const m = {};
+  KEY_ORDER.forEach(k => { m[k] = 0; });
+  QUESTIONS.forEach(item => item.opts.forEach(o => { m[o.t] += 1; }));
+  return m;
+}
+const MAXS = maxPossible();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = {};
+  KEY_ORDER.forEach(k => { scores[k] = 0; });
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function bestType() {
+  let best = KEY_ORDER[0];
+  KEY_ORDER.forEach(k => {
+    if (scores[k] / MAXS[k] > scores[best] / MAXS[best]) { best = k; }
+  });
+  return best;
+}
+
+function renderResult() {
+  const r = TYPES[bestType()];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[bestType()];
+  const text = "我在 AI 搭子鉴定所测出了【" + r.title + "】" + r.emoji + " 你也来测测是什么搭子 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测一测，你是 AI 时代的哪种搭子", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里粘贴召唤搭子吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接给朋友"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
