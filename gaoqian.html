@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测出你的搞钱天赋是哪一型</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #0b0f1d;
+    color: #eef2ff;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100%;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(245,158,11,.20), transparent 60%),
+      radial-gradient(500px 260px at 0% 20%, rgba(251,191,36,.16), transparent 60%),
+      #0b0f1d;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 36px;
+  }
+  .view { display: none; padding: 28px 22px 0 22px; animation: fadein .35s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tape {
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+    margin-bottom: 26px;
+    box-shadow: 0 0 16px rgba(245,158,11,.20);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #fbbf24;
+    border: 1px solid rgba(251,191,36,.16);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 32px; line-height: 1.35; font-weight: 900; margin-bottom: 14px; }
+  .hl { color: #fbbf24; }
+  .sub { font-size: 14px; color: #8b93b5; margin-bottom: 22px; }
+  .points { margin-bottom: 24px; }
+  .point {
+    font-size: 13px;
+    color: #c7cdf0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .point b { color: #fbbf24; font-weight: 700; }
+  .robot { font-size: 60px; text-align: center; margin: 16px 0 8px 0; }
+  .disclaim { font-size: 12px; color: #6b7390; text-align: center; margin-bottom: 24px; }
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0f1d;
+    background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 6px 22px rgba(245,158,11,.20);
+    cursor: pointer;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-sub {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    padding: 13px 0;
+    font-size: 15px;
+    color: #c7cdf0;
+    background: transparent;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .btn-sub:active { transform: scale(.98); }
+
+  .progress { height: 6px; background: #1d2440; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #f59e0b); border-radius: 999px; transition: width .3s ease; }
+  .qnum { font-size: 12px; color: #fbbf24; letter-spacing: 1px; margin-bottom: 10px; }
+  h2 { font-size: 20px; line-height: 1.5; font-weight: 800; margin-bottom: 20px; }
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: #151a30;
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e5e9ff;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:active { border-color: #fbbf24; background: #1b2242; }
+
+  .card {
+    border-radius: 20px;
+    padding: 30px 22px 26px 22px;
+    text-align: center;
+    color: #10121c;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size: 56px; }
+  .card .tag-line { font-size: 12px; letter-spacing: 3px; opacity: .72; margin: 10px 0 6px 0; font-weight: 600; }
+  .card .title { font-size: 30px; font-weight: 900; letter-spacing: 1px; margin-bottom: 14px; }
+  .card .chips { margin-bottom: 16px; }
+  .chip {
+    display: inline-block;
+    background: rgba(0,0,0,.13);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 4px 6px 4px;
+  }
+  .card .desc {
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+    background: rgba(255,255,255,.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .card .tip { font-size: 12px; opacity: .75; text-align: left; line-height: 1.7; }
+  .foot { font-size: 11px; color: #6b7390; text-align: center; margin-top: 20px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(10,12,24,.9);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    max-width: 82%;
+    text-align: center;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="view-cover" class="view active">
+    <div class="tape"></div>
+    <p class="badge">搞钱研究所 · 出品</p>
+    <h1>测出你的<span class="hl">搞钱天赋</span><br>是哪一型</h1>
+    <p class="sub">不是你赚得少，是你还没找到自己的收钱方式</p>
+    <div class="points">
+      <p class="point">✅ <b>进账方式</b>｜你靠什么把钱弄到手</p>
+      <p class="point">✅ <b>花钱风格</b>｜钱在你手里能活几天</p>
+      <p class="point">✅ <b>风险偏好</b>｜敢不敢赌一把大的</p>
+      <p class="point">✅ <b>天赋鉴定</b>｜你的搞钱人格叫什么</p>
+    </div>
+    <p class="robot">💰</p>
+    <p class="disclaim">趣味测试仅供娱乐，不构成任何投资建议</p>
+    <button class="btn-main" type="button" onclick="start()">点击测试 →</button>
+  </section>
+
+  <section id="view-quiz" class="view">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p class="qnum"><span id="qnum-text"></span></p>
+    <h2><span id="q-text-span"></span></h2>
+    <div id="options"></div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="card" id="result-card">
+      <p class="emoji" id="r-emoji">🙂</p>
+      <p class="tag-line">搞钱天赋鉴定结果</p>
+      <p class="title" id="r-title"></p>
+      <p class="chips" id="r-chips"></p>
+      <p class="desc" id="r-desc"></p>
+      <p class="tip" id="r-tip"></p>
+    </div>
+    <button class="btn-main" type="button" onclick="share()">转发给搭子，看看谁先发财</button>
+    <button class="btn-sub" type="button" onclick="restart()">再测一遍</button>
+  </section>
+
+</div>
+<div id="toast" class="toast"><span id="toast-text"></span></div>
+
+<script>
+const TYPES = {
+ "bf": {
+  "emoji": "🚀",
+  "title": "暴富预备役型",
+  "color": "linear-gradient(160deg,#fde68a 0%,#f59e0b 100%)",
+  "chips": [
+   "等一个风口",
+   "赛道研究员"
+  ],
+  "desc": "你嘴上说躺平，背地里已经把三个新赛道研究透了。你不屑于赚小钱，一直在等一个能一把翻身的机会——虽然这个机会目前还在路上。",
+  "tip": "温馨提示：风口来的时候，先确保自己还站在场里。"
+ },
+ "sf": {
+  "emoji": "🧾",
+  "title": "省钱艺术家型",
+  "color": "linear-gradient(160deg,#bbf7d0 0%,#10b981 100%)",
+  "chips": [
+   "券王",
+   "比价大师"
+  ],
+  "desc": "别人花钱，你省钱。优惠券、返利、拼单、满减，你能把同一件东西买到比别人便宜三成。你的记账本比很多人的人生规划都清楚。",
+  "tip": "温馨提示：省下来的每一分都是真的，别为了省而浪费三小时。"
+ },
+ "fy": {
+  "emoji": "🛠️",
+  "title": "副业小能手型",
+  "color": "linear-gradient(160deg,#93c5fd 0%,#3b82f6 100%)",
+  "chips": [
+   "三份收入",
+   "时间变现"
+  ],
+  "desc": "你的收入从来不止一份。白天上班，晚上接单，周末还能带个货。睡眠是你最贵的一笔成本，但你暂时还舍不得付。",
+  "tip": "温馨提示：身体是长期资产，别把它折价卖了。"
+ },
+ "yg": {
+  "emoji": "🌕",
+  "title": "月光战士型",
+  "color": "linear-gradient(160deg,#e9d5ff 0%,#a855f7 100%)",
+  "chips": [
+   "到账即清零",
+   "快乐优先"
+  ],
+  "desc": "你的工资有一个固定归宿：消失。不是乱花，是每一笔都有理由，只是这些理由在月底看起来都不太充分。",
+  "tip": "温馨提示：先存后花，比先花后存容易一万倍。"
+ },
+ "lc": {
+  "emoji": "🧘",
+  "title": "理财扫地僧型",
+  "color": "linear-gradient(160deg,#a7f3d0 0%,#059669 100%)",
+  "chips": [
+   "定投十年",
+   "复利信徒"
+  ],
+  "desc": "你不追热点、不聊行情，每个月固定转一笔，转完就不看。别人以为你不上心，其实你早就赢在了不折腾。",
+  "tip": "温馨提示：你已经比九成的人清醒，剩下的交给时间。"
+ },
+ "jc": {
+  "emoji": "🌱",
+  "title": "韭菜觉醒者型",
+  "color": "linear-gradient(160deg,#bef264 0%,#65a30d 100%)",
+  "chips": [
+   "交过学费",
+   "现在很稳"
+  ],
+  "desc": "你曾经也热血过，也被割过。现在你听到「稳赚不赔」四个字就本能后退，这份警惕，是花真金白银换来的。",
+  "tip": "温馨提示：你交的学费没白交，别急着再交一次。"
+ },
+ "xx": {
+  "emoji": "🔮",
+  "title": "玄学选股师型",
+  "color": "linear-gradient(160deg,#c4b5fd 0%,#7c3aed 100%)",
+  "chips": [
+   "凭直觉",
+   "星座加持"
+  ],
+  "desc": "你的决策依据包括：昨天做的梦、今天的心情、某个博主的眼神。神奇的是，你偶尔还真能蒙对一次，然后记一辈子。",
+  "tip": "温馨提示：蒙对一次是运气，别把它当方法论。"
+ },
+ "rm": {
+  "emoji": "🤝",
+  "title": "人脉银行家型",
+  "color": "linear-gradient(160deg,#fdba74 0%,#f97316 100%)",
+  "chips": [
+   "资源互换",
+   "组局达人"
+  ],
+  "desc": "你的资产不只在银行卡里，还在通讯录里。谁认识谁、谁能办什么事，你门儿清。很多钱，是靠一句「我帮你问问」赚到的。",
+  "tip": "温馨提示：人脉要用也要还，别只取不存。"
+ },
+ "jz": {
+  "emoji": "⚙️",
+  "title": "兼职永动机型",
+  "color": "linear-gradient(160deg,#7dd3fc 0%,#0284c7 100%)",
+  "chips": [
+   "闲不下来",
+   "一直在打工"
+  ],
+  "desc": "你几乎没有真正的休息日。不是在上班，就是在去兼职的路上。你不一定缺钱，但一闲下来就慌，仿佛不干活就会被世界落下。",
+  "tip": "温馨提示：休息不是浪费，是给机器上油。"
+ },
+ "bm": {
+  "emoji": "☁️",
+  "title": "白日梦想家型",
+  "color": "linear-gradient(160deg,#e0e7ff 0%,#818cf8 100%)",
+  "chips": [
+   "计划本很厚",
+   "余额很薄"
+  ],
+  "desc": "你的收藏夹里有 37 个赚钱项目、12 份创业计划、5 个转行方案。你研究得很深，就是一直没开始第一步。",
+  "tip": "温馨提示：把其中任意一条做到 10%，就已经赢过收藏夹了。"
+ }
+};
+
+const QUESTIONS = [
+ {
+  "q": "发工资当天，你第一件事是？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "先转一笔到「以后要用的钱」，还没想好干嘛"
+   },
+   {
+    "t": "sf",
+    "text": "看三张券的到期日，安排得明明白白"
+   },
+   {
+    "t": "fy",
+    "text": "算一下副业进账，再决定这个月花多少"
+   },
+   {
+    "t": "yg",
+    "text": "先吃顿好的，剩下的明天再说"
+   }
+  ]
+ },
+ {
+  "q": "看到一件很想买的东西，你？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "放进购物车，等三天再看还想不想要"
+   },
+   {
+    "t": "jc",
+    "text": "先查历史价格，确认不是假促销"
+   },
+   {
+    "t": "xx",
+    "text": "今天感觉适合购物，买了"
+   },
+   {
+    "t": "rm",
+    "text": "先问朋友有没有内部价"
+   }
+  ]
+ },
+ {
+  "q": "有人跟你说有个赚钱机会，你？",
+  "opts": [
+   {
+    "t": "jz",
+    "text": "先问什么时候开始，我明天就有空"
+   },
+   {
+    "t": "bm",
+    "text": "记进计划本，编号第 27 条"
+   },
+   {
+    "t": "bf",
+    "text": "花三天研究赛道和天花板"
+   },
+   {
+    "t": "sf",
+    "text": "先问能不能免费试一次"
+   }
+  ]
+ },
+ {
+  "q": "月底余额告急，你？",
+  "opts": [
+   {
+    "t": "fy",
+    "text": "连夜接两个小单，补上"
+   },
+   {
+    "t": "yg",
+    "text": "下个月一定省，这个月先过完"
+   },
+   {
+    "t": "lc",
+    "text": "从应急金里取，账上记一笔"
+   },
+   {
+    "t": "jc",
+    "text": "把自动续费全找出来关掉"
+   }
+  ]
+ },
+ {
+  "q": "刷到「月入五万」的帖子，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "评论区问一句：需要什么星座"
+   },
+   {
+    "t": "rm",
+    "text": "私信问问能不能带我一个"
+   },
+   {
+    "t": "jz",
+    "text": "先去搜同款兼职，能干的先干"
+   },
+   {
+    "t": "bm",
+    "text": "收藏了，感觉自己也已经会了"
+   }
+  ]
+ },
+ {
+  "q": "朋友聚餐 AA，你？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "主动买单，说下次你们请"
+   },
+   {
+    "t": "sf",
+    "text": "先看有没有团购券"
+   },
+   {
+    "t": "fy",
+    "text": "这顿算商务拓展，记进成本"
+   },
+   {
+    "t": "yg",
+    "text": "AA 就 AA，但我只带了手机"
+   }
+  ]
+ },
+ {
+  "q": "想学一个新技能，你？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "先算投入产出，能不能变现"
+   },
+   {
+    "t": "jc",
+    "text": "先看免费课，学完再谈付费"
+   },
+   {
+    "t": "xx",
+    "text": "先算一卦，看今年适不适合学"
+   },
+   {
+    "t": "rm",
+    "text": "找个做这行的朋友问两句"
+   }
+  ]
+ },
+ {
+  "q": "同事换了新手机，你？",
+  "opts": [
+   {
+    "t": "jz",
+    "text": "先问他缺不缺兼职"
+   },
+   {
+    "t": "bm",
+    "text": "想象自己下单的样子"
+   },
+   {
+    "t": "bf",
+    "text": "判断他是不是找到新赛道了"
+   },
+   {
+    "t": "sf",
+    "text": "问问旧手机卖不卖"
+   }
+  ]
+ },
+ {
+  "q": "年终奖到账，你？",
+  "opts": [
+   {
+    "t": "fy",
+    "text": "先补上副业工具的欠款"
+   },
+   {
+    "t": "yg",
+    "text": "一周内消失"
+   },
+   {
+    "t": "lc",
+    "text": "按比例分三份，存起来"
+   },
+   {
+    "t": "jc",
+    "text": "先还清分期，剩下的再规划"
+   }
+  ]
+ },
+ {
+  "q": "有人开口跟你借钱，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先看下今天的运势再决定"
+   },
+   {
+    "t": "rm",
+    "text": "借，人情比钱值钱"
+   },
+   {
+    "t": "jz",
+    "text": "借，但说清楚我什么时候要"
+   },
+   {
+    "t": "bm",
+    "text": "借出去的时候已经在想怎么要回来"
+   }
+  ]
+ },
+ {
+  "q": "你想搞个副业，第一步是？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "研究哪个赛道天花板最高"
+   },
+   {
+    "t": "sf",
+    "text": "先算启动成本能不能压到零"
+   },
+   {
+    "t": "fy",
+    "text": "先接一单试试水"
+   },
+   {
+    "t": "yg",
+    "text": "先买齐装备，仪式感很重要"
+   }
+  ]
+ },
+ {
+  "q": "看到自己买的基金跌了，你？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "关掉页面，下个月照常定投"
+   },
+   {
+    "t": "jc",
+    "text": "看一眼就关了，早习惯了"
+   },
+   {
+    "t": "xx",
+    "text": "查了一下今天是不是水逆"
+   },
+   {
+    "t": "rm",
+    "text": "问问群里有没有人知道内幕"
+   }
+  ]
+ },
+ {
+  "q": "朋友说有个「稳赚不赔」的项目，你？",
+  "opts": [
+   {
+    "t": "jz",
+    "text": "先问要不要人手，我能干"
+   },
+   {
+    "t": "bm",
+    "text": "先在心里规划一下赚到钱怎么花"
+   },
+   {
+    "t": "bf",
+    "text": "先问清楚它凭什么稳赚"
+   },
+   {
+    "t": "sf",
+    "text": "先问投多少，超过五十不考虑"
+   }
+  ]
+ },
+ {
+  "q": "突然多出三千块，你？",
+  "opts": [
+   {
+    "t": "fy",
+    "text": "再干两单，凑够五千"
+   },
+   {
+    "t": "yg",
+    "text": "正好有想买的东西"
+   },
+   {
+    "t": "lc",
+    "text": "直接进定投，眼不见心不烦"
+   },
+   {
+    "t": "jc",
+    "text": "先放活期，观察一个月"
+   }
+  ]
+ },
+ {
+  "q": "你需要攒一笔钱，会怎么攒？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先许个愿，然后随缘"
+   },
+   {
+    "t": "rm",
+    "text": "找朋友聊聊有没有快一点的路子"
+   },
+   {
+    "t": "jz",
+    "text": "多接两份活，用时间换"
+   },
+   {
+    "t": "bm",
+    "text": "做一张很详细的表，然后没填"
+   }
+  ]
+ },
+ {
+  "q": "逛超市，你？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "只买清单上的，其他一律不看"
+   },
+   {
+    "t": "sf",
+    "text": "先逛一圈比完价再回头拿"
+   },
+   {
+    "t": "fy",
+    "text": "顺便看看有没有能带货的品"
+   },
+   {
+    "t": "yg",
+    "text": "出来的时候比计划多花了一倍"
+   }
+  ]
+ },
+ {
+  "q": "看到别人晒存款截图，你？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "算了一下自己按这个速度还要几年"
+   },
+   {
+    "t": "jc",
+    "text": "第一反应：这截图能 P"
+   },
+   {
+    "t": "xx",
+    "text": "有点被激励到，决定明天开始"
+   },
+   {
+    "t": "rm",
+    "text": "去问问他是怎么搞的"
+   }
+  ]
+ },
+ {
+  "q": "深夜突然想辞职，你？",
+  "opts": [
+   {
+    "t": "jz",
+    "text": "算了下存款能撑几个月，继续干"
+   },
+   {
+    "t": "bm",
+    "text": "开始规划自由职业的完美生活"
+   },
+   {
+    "t": "bf",
+    "text": "研究了一下这个行业还值不值得待"
+   },
+   {
+    "t": "sf",
+    "text": "先算了算失业后最低开销"
+   }
+  ]
+ },
+ {
+  "q": "手机突然坏了，你？",
+  "opts": [
+   {
+    "t": "fy",
+    "text": "这月多接一单，直接换新的"
+   },
+   {
+    "t": "yg",
+    "text": "分期，先买了再说"
+   },
+   {
+    "t": "lc",
+    "text": "先看维修报价，能修就修"
+   },
+   {
+    "t": "jc",
+    "text": "翻出旧手机先用着"
+   }
+  ]
+ },
+ {
+  "q": "你想做个小生意，会选？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "看最近什么火，跟着感觉走"
+   },
+   {
+    "t": "rm",
+    "text": "拉个朋友一起，资源互补"
+   },
+   {
+    "t": "jz",
+    "text": "从自己已经在干的活里延伸"
+   },
+   {
+    "t": "bm",
+    "text": "想一个特别酷但还没落地的点子"
+   }
+  ]
+ },
+ {
+  "q": "看到「9.9 包邮」，你？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "不买，便宜的东西最贵"
+   },
+   {
+    "t": "sf",
+    "text": "先看是不是先涨后降"
+   },
+   {
+    "t": "fy",
+    "text": "买回来研究一下人家的模式"
+   },
+   {
+    "t": "yg",
+    "text": "买三个，反正才九块九"
+   }
+  ]
+ },
+ {
+  "q": "别人推荐理财产品，你？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "先看费率和底层资产"
+   },
+   {
+    "t": "jc",
+    "text": "先问保不保本，不保不考虑"
+   },
+   {
+    "t": "xx",
+    "text": "看推荐人面相靠不靠谱"
+   },
+   {
+    "t": "rm",
+    "text": "朋友推荐的，先投一点试试"
+   }
+  ]
+ },
+ {
+  "q": "你妈问你存了多少钱，你？",
+  "opts": [
+   {
+    "t": "jz",
+    "text": "报了个比实际少一半的数"
+   },
+   {
+    "t": "bm",
+    "text": "说「快了快了」，其实没开始"
+   },
+   {
+    "t": "bf",
+    "text": "说在投资，暂时拿不出来"
+   },
+   {
+    "t": "sf",
+    "text": "报了个精确到个位的数字"
+   }
+  ]
+ },
+ {
+  "q": "公司传出裁员消息，你？",
+  "opts": [
+   {
+    "t": "fy",
+    "text": "先把副业排满，心里有底"
+   },
+   {
+    "t": "yg",
+    "text": "有点慌，但先点了杯奶茶"
+   },
+   {
+    "t": "lc",
+    "text": "算了下赔偿金和现金流"
+   },
+   {
+    "t": "jc",
+    "text": "开始整理简历，同时不动声色"
+   }
+  ]
+ },
+ {
+  "q": "体检说有个项目要自费，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "先看看这个月运势再说"
+   },
+   {
+    "t": "rm",
+    "text": "问问朋友有没有认识的医生"
+   },
+   {
+    "t": "jz",
+    "text": "接了单，把这笔钱挣回来"
+   },
+   {
+    "t": "bm",
+    "text": "先焦虑了一晚上，没去"
+   }
+  ]
+ },
+ {
+  "q": "双十一，你？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "只买提前研究好的大件"
+   },
+   {
+    "t": "sf",
+    "text": "提前一个月加购，等最低价"
+   },
+   {
+    "t": "fy",
+    "text": "顺便囤了一批能卖的货"
+   },
+   {
+    "t": "yg",
+    "text": "购物车清了，账单不敢看"
+   }
+  ]
+ },
+ {
+  "q": "有人拉你进「财富自由交流群」，你？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "看一眼就退，套路太熟"
+   },
+   {
+    "t": "jc",
+    "text": "进去潜水，看他们怎么演"
+   },
+   {
+    "t": "xx",
+    "text": "进去听了几句，觉得有点道理"
+   },
+   {
+    "t": "rm",
+    "text": "进去先加几个看起来有用的人"
+   }
+  ]
+ },
+ {
+  "q": "想要的东西很贵，你？",
+  "opts": [
+   {
+    "t": "jz",
+    "text": "算算要干多少单，然后开始干"
+   },
+   {
+    "t": "bm",
+    "text": "先放进收藏夹，等以后有钱"
+   },
+   {
+    "t": "bf",
+    "text": "判断它是不是值得投资自己"
+   },
+   {
+    "t": "sf",
+    "text": "等一个降价节点，能等半年"
+   }
+  ]
+ },
+ {
+  "q": "房租涨了，你？",
+  "opts": [
+   {
+    "t": "fy",
+    "text": "多接一单，把差额补上"
+   },
+   {
+    "t": "yg",
+    "text": "先接受，然后继续月光"
+   },
+   {
+    "t": "lc",
+    "text": "重新算了一遍月度预算"
+   },
+   {
+    "t": "jc",
+    "text": "开始看更远的房子"
+   }
+  ]
+ },
+ {
+  "q": "过年回家，亲戚问你在做什么，你？",
+  "opts": [
+   {
+    "t": "xx",
+    "text": "说在做点小投资，听着很玄"
+   },
+   {
+    "t": "rm",
+    "text": "顺便问了三个人的行业情况"
+   },
+   {
+    "t": "jz",
+    "text": "说在上班，也接点活"
+   },
+   {
+    "t": "bm",
+    "text": "说在筹备一个项目"
+   }
+  ]
+ },
+ {
+  "q": "你的手机备忘录里最多的是？",
+  "opts": [
+   {
+    "t": "bf",
+    "text": "行业分析和赛道笔记"
+   },
+   {
+    "t": "sf",
+    "text": "各种优惠规则和价格记录"
+   },
+   {
+    "t": "fy",
+    "text": "待交付的订单和报价"
+   },
+   {
+    "t": "yg",
+    "text": "想买的东西清单"
+   }
+  ]
+ },
+ {
+  "q": "十年后，你希望自己？",
+  "opts": [
+   {
+    "t": "lc",
+    "text": "有一笔不用动的钱和稳定的现金流"
+   },
+   {
+    "t": "jc",
+    "text": "不富但很稳，谁也别想割我"
+   },
+   {
+    "t": "xx",
+    "text": "已经靠直觉赢了很多次"
+   },
+   {
+    "t": "rm",
+    "text": "身边全是有用的人"
+   }
+  ]
+ }
+];
+
+const KEY_ORDER = ["bf", "sf", "fy", "yg", "lc", "jc", "xx", "rm", "jz", "bm"];
+let scores = {};
+let idx = 0;
+
+function maxPossible() {
+  const m = {};
+  KEY_ORDER.forEach(k => { m[k] = 0; });
+  QUESTIONS.forEach(item => item.opts.forEach(o => { m[o.t] += 1; }));
+  return m;
+}
+const MAXS = maxPossible();
+
+function show(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  scores = {};
+  KEY_ORDER.forEach(k => { scores[k] = 0; });
+  idx = 0;
+  renderQ();
+  show("view-quiz");
+}
+
+function renderQ() {
+  const item = QUESTIONS[idx];
+  document.getElementById("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  document.getElementById("qnum-text").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  document.getElementById("q-text-span").textContent = item.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  item.opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    const span = document.createElement("span");
+    span.textContent = o.text;
+    btn.appendChild(span);
+    btn.onclick = function () { pick(o.t); };
+    box.appendChild(btn);
+  });
+}
+
+function pick(t) {
+  scores[t] += 1;
+  idx += 1;
+  if (idx < QUESTIONS.length) { renderQ(); }
+  else { renderResult(); }
+}
+
+function bestType() {
+  let best = KEY_ORDER[0];
+  KEY_ORDER.forEach(k => {
+    if (scores[k] / MAXS[k] > scores[best] / MAXS[best]) { best = k; }
+  });
+  return best;
+}
+
+function renderResult() {
+  const r = TYPES[bestType()];
+  const card = document.getElementById("result-card");
+  card.style.background = r.color;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+  document.getElementById("r-tip").textContent = r.tip;
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  r.chips.forEach(c => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.textContent = c;
+    chips.appendChild(span);
+  });
+  show("view-result");
+}
+
+function restart() { start(); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toast-text").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function share() {
+  const r = TYPES[bestType()];
+  const text = "我的搞钱天赋被鉴定为【" + r.title + "】" + r.emoji + " 你也来测测是什么 →";
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "测出你的搞钱天赋是哪一型", text: text, url: url }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text + " " + url)
+      .then(() => toast("链接已复制，去群里召唤同款吧"))
+      .catch(() => toast("复制失败，请直接转发本页链接"));
+  } else {
+    toast("请直接转发本页链接给朋友");
+  }
+}
+</script>
+</body>
+</html>
